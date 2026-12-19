@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Pyodide runtime (downloaded by scripts/fetch-pyodide.mjs)
+public/pyodide/

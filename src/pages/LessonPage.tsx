@@ -4,6 +4,7 @@ import { getLesson, trackLessons } from '../content/curriculum';
 import { QuestionCard } from '../components/QuestionCard';
 import { Downloads } from '../components/Downloads';
 import { Widget } from '../components/widgets';
+import { PyCell } from '../components/Python';
 import { isUnlocked } from '../lib/analytics';
 import { Markdown } from '../lib/markdown';
 import { MASTERY, recordQuizAttempt, saveReflection, touchLesson, useProgress } from '../lib/storage';
@@ -103,7 +104,7 @@ function LearnTab({ lesson, onNext, onTestOut }: { lesson: Lesson; onNext: () =>
         <ul className="objectives">{lesson.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
         <p className="small muted">Already comfortable with all of these? <button className="link" onClick={onTestOut}>Test out with the quiz</button>.</p>
       </section>
-      <article className="card prose"><Markdown text={lesson.body} /></article>
+      <article className="card prose"><LessonBody text={lesson.body} /></article>
       {lesson.widgets?.map((id) => <Widget key={id} id={id} />)}
       {lesson.downloads && <Downloads tables={lesson.downloads} />}
       {lesson.resources.length > 0 && (
@@ -260,4 +261,10 @@ function Countdown({ ms }: { ms: number }) {
   const m = Math.floor(a / 60000);
   const sec = Math.floor((a / 1000) % 60);
   return <span className={`small countdown ${over ? 'over' : ''}`}>⏱ {over ? '+' : ''}{m}:{String(sec).padStart(2, '0')}{over ? ' over' : ' left'}</span>;
+}
+
+/** Lesson markdown, with ```pyrun fences turned into runnable Python cells. */
+function LessonBody({ text }: { text: string }) {
+  const parts = text.split(/```pyrun\n([\s\S]*?)```/);
+  return <>{parts.map((p, i) => (i % 2 ? <PyCell key={i} code={p.replace(/\n+$/, '')} /> : <Markdown key={i} text={p} />))}</>;
 }

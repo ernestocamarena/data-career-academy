@@ -11,6 +11,11 @@ import { pbiModelLessons } from './tracks/powerbi-model';
 import { pbiVisualizeLessons } from './tracks/powerbi-visualize';
 import { pbiManageLessons } from './tracks/powerbi-manage';
 import { pbiExamLessons } from './tracks/powerbi-exam';
+import { pyFundamentalsLessons } from './tracks/python-fundamentals';
+import { pyPandasCoreLessons } from './tracks/python-pandas-core';
+import { pyPandasMoreLessons } from './tracks/python-pandas-more';
+import { pyAnalysisLessons } from './tracks/python-analysis';
+import { pyAiLessons } from './tracks/python-ai';
 import { statsDescriptiveLessons } from './tracks/stats-descriptive';
 import { statsProbabilityLessons } from './tracks/stats-probability';
 import { statsDistributionsLessons } from './tracks/stats-distributions';
@@ -118,10 +123,10 @@ export const tracks: Track[] = [
     description: 'Python fundamentals, then pandas, visualization and statistics libraries, run right in your browser.',
     why: 'In roughly 40–55% of analyst postings, expected in product roles, and required for data science.',
     modules: [
-      planned('py-m1', 'Python fundamentals', 'Refresh the core language.', ['Variables, types and operators', 'Lists, dicts and loops', 'Functions', 'Comprehensions and errors']),
-      planned('py-m2', 'pandas', "The analyst's workhorse.", ['DataFrames and Series', 'Selecting and filtering', 'groupby and aggregation', 'Merging and reshaping', 'Cleaning: missing values, types, duplicates', 'Dates and time series', 'SQL from Python']),
-      planned('py-m3', 'Analysis in Python', 'Plots, statistics and the take-home workflow.', ['Plotting with matplotlib', 'Statistical plots with seaborn', 'scipy.stats and statsmodels', 'Exploratory data analysis workflow', 'Working with APIs and JSON', 'Take-home project: an end-to-end notebook']),
-      planned('py-m4', 'AI in practice', 'Coding with an assistant without losing the fundamentals.', ['Coding with an AI assistant: read, test, verify (debug an AI-written cleaning script)']),
+      { id: 'py-m1', title: 'Python fundamentals', summary: 'The core language, with data-flavored exercises.', lessons: pyFundamentalsLessons },
+      { id: 'py-m2', title: 'pandas', summary: "The analyst's workhorse: everything you do in SQL and Excel, in Python.", lessons: [...pyPandasCoreLessons, ...pyPandasMoreLessons] },
+      { id: 'py-m3', title: 'Analysis in Python', summary: 'Plots, statistics and the take-home workflow.', lessons: pyAnalysisLessons },
+      { id: 'py-m4', title: 'AI in practice', summary: 'Coding with an assistant without losing the fundamentals.', lessons: pyAiLessons },
     ],
   },
   {

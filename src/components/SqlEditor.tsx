@@ -36,9 +36,10 @@ interface Props {
   onRun?: () => void;
   disabled?: boolean;
   rows?: number;
+  placeholder?: string;
 }
 
-export function SqlEditor({ value, onChange, onRun, disabled, rows = 6 }: Props) {
+export function SqlEditor({ value, onChange, onRun, disabled, rows = 6, placeholder = 'Write your SQL here…   (Ctrl+Enter to run)' }: Props) {
   const [focused, setFocused] = useState(false);
   return (
     <div className={`sql-editor ${focused ? 'focused' : ''}`}>
@@ -47,7 +48,7 @@ export function SqlEditor({ value, onChange, onRun, disabled, rows = 6 }: Props)
         value={value}
         disabled={disabled}
         rows={Math.max(rows, value.split('\n').length + 1)}
-        placeholder="Write your SQL here…   (Ctrl+Enter to run)"
+        placeholder={placeholder}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onChange={(e) => onChange(e.target.value)}

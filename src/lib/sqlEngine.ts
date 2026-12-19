@@ -39,6 +39,11 @@ async function getBaseBytes(): Promise<Uint8Array> {
   return baseBytes;
 }
 
+/** The practice database as a SQLite file (used to give Python a copy). */
+export async function getDatabaseBytes(): Promise<Uint8Array> {
+  return getBaseBytes();
+}
+
 /** A fresh copy of the practice database (used for grading, so nothing a learner runs can corrupt it). */
 async function freshDb(): Promise<Database> {
   const SQL = await getSql();

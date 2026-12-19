@@ -264,3 +264,11 @@ table.result td.null { color: var(--muted); font-style: italic; }
   .w-field.narrow { min-width: 0; }
   .w-toc { columns: 1; }
 }
+
+/* Python */
+.py-cell { margin: 14px 0 22px; }
+.py-output { margin-top: 8px; }
+.py-out { background: var(--surface-2, #f4f5f7); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-family: var(--mono); font-size: 0.85rem; white-space: pre-wrap; overflow-x: auto; max-height: 360px; overflow-y: auto; margin: 8px 0; }
+.py-err { white-space: pre-wrap; }
+.py-fig { display: block; max-width: 100%; margin: 10px 0; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+.bad-text { color: var(--bad); }

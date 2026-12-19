@@ -4,6 +4,8 @@ import { Markdown } from '../lib/markdown';
 import { gradeSql, runQuery, type QueryResult } from '../lib/sqlEngine';
 import { recordAnswer, markPracticeDone } from '../lib/storage';
 import { ResultTable, SqlEditor } from './SqlEditor';
+import { gradePython, runPython, type PyDisplay, type PyRun } from '../lib/python/client';
+import { PyEditor, PyOutput, PyStatusLine, PyValue } from './Python';
 
 export type Mode = 'practice' | 'quiz' | 'review';
 
@@ -25,7 +27,7 @@ function normText(s: string) {
 export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Props) {
   const [choice, setChoice] = useState<number | null>(null);
   const [multi, setMulti] = useState<number[]>([]);
-  const [text, setText] = useState(q.type === 'sql' ? (q.starter ?? '') : '');
+  const [text, setText] = useState(q.type === 'sql' || q.type === 'python' ? (q.starter ?? '') : '');
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [result, setResult] = useState<{ correct: boolean; message?: string } | null>(null);
   const [runOut, setRunOut] = useState<QueryResult | null>(null);
@@ -36,6 +38,8 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
   const [showSolution, setShowSolution] = useState(false);
   const [tries, setTries] = useState(0);
   const [computedAnswer, setComputedAnswer] = useState<number | null>(null);
+  const [pyOut, setPyOut] = useState<PyRun | null>(null);
+  const [pyExpected, setPyExpected] = useState<PyDisplay>(null);
 
   const graded = mode !== 'practice';
   const locked = graded && result !== null;
@@ -45,6 +49,16 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
     q.type === 'mcq' ? choice !== null : q.type === 'multi' ? multi.length > 0 : text.trim().length > 0;
 
   async function run() {
+    if (q.type === 'python') {
+      setBusy(true);
+      try {
+        setPyOut(await runPython(text));
+      } catch (e) {
+        setPyOut({ stdout: '', display: null, error: (e as Error).message, figures: [] });
+      }
+      setBusy(false);
+      return;
+    }
     if (q.type !== 'sql') return;
     setBusy(true);
     setRunErr(null);
@@ -102,6 +116,21 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
         correct = q.accept.some((a) => normText(a) === normText(text));
         userAnswer = text;
         break;
+      case 'python': {
+        try {
+          const g = await gradePython(text, q);
+          correct = g.correct;
+          message = g.message ?? undefined;
+          setPyOut(g.run);
+          if (!correct && g.expected && (graded || tries >= 1)) setPyExpected(g.expected);
+        } catch (e) {
+          correct = false;
+          message = (e as Error).message;
+          setPyOut(null);
+        }
+        userAnswer = text;
+        break;
+      }
       case 'sql': {
         const g = await gradeSql(text, q.solution, q.orderMatters);
         correct = g.correct;
@@ -127,6 +156,7 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
   function retry() {
     setResult(null);
     setExpected(null);
+    setPyExpected(null);
   }
 
   const status = result ? (result.correct ? 'correct' : 'wrong') : '';
@@ -135,7 +165,7 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
     <div className={`card question ${status}`}>
       <div className="q-head">
         {number !== undefined && <span className="q-num">{number}</span>}
-        <span className="tag">{q.type === 'sql' ? 'SQL' : q.type === 'multi' ? 'Select all that apply' : q.type === 'numeric' ? 'Number' : q.type === 'computed' ? 'Hands-on: enter your result' : q.type === 'text' ? 'Short answer' : 'Multiple choice'}</span>
+        <span className="tag">{q.type === 'sql' ? 'SQL' : q.type === 'python' ? 'Python' : q.type === 'multi' ? 'Select all that apply' : q.type === 'numeric' ? 'Number' : q.type === 'computed' ? 'Hands-on: enter your result' : q.type === 'text' ? 'Short answer' : 'Multiple choice'}</span>
         <span className="tag subtle">{q.concept}</span>
         {practiceSolved && <span className="tag ok">Solved</span>}
       </div>
@@ -186,6 +216,18 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
         </>
       )}
 
+      {q.type === 'python' && (
+        <>
+          <PyEditor value={text} onChange={setText} onRun={run} disabled={locked} />
+          <div className="row gap">
+            <button className="btn ghost" onClick={run} disabled={busy || !text.trim()}>▶ Run</button>
+            <PyStatusLine busy={busy} />
+            {!busy && <span className="muted small">Run to explore; submit when ready.{q.resultVar !== '' ? <> Your answer goes in <code>{q.resultVar ?? 'result'}</code>.</> : null}</span>}
+          </div>
+          {pyOut && <PyOutput out={pyOut} />}
+        </>
+      )}
+
       {graded && !locked && (
         <div className="confidence">
           <span className="small muted">How sure are you?</span>
@@ -227,6 +269,17 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
 
       {(showSolution || (graded && locked)) && q.type === 'computed' && computedAnswer !== null && (
         <div className="callout"><div className="small muted">Correct value</div><strong>{Number.isInteger(computedAnswer) ? computedAnswer.toLocaleString() : (Math.round(computedAnswer * 10000) / 10000).toLocaleString()}</strong></div>
+      )}
+
+      {pyExpected && !result?.correct && (
+        <details className="expected">
+          <summary>Expected <code>{q.type === 'python' ? (q.resultVar ?? 'result') : ''}</code></summary>
+          <PyValue value={pyExpected} />
+        </details>
+      )}
+
+      {(showSolution || (graded && locked)) && q.type === 'python' && (
+        <div className="callout"><div className="small muted">Model solution</div><pre><code>{q.solution}</code></pre></div>
       )}
 
       {(showSolution || (graded && locked)) && q.type === 'sql' && (

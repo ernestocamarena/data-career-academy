@@ -57,7 +57,25 @@ export interface ComputedQuestion extends QuestionBase {
   tolerance?: number; // absolute; default 0.01
 }
 
-export type Question = McqQuestion | MultiQuestion | NumericQuestion | TextQuestion | SqlQuestion | ComputedQuestion;
+/**
+ * Python, run in the browser (Pyodide). The learner's code and `solution` each run in a fresh
+ * namespace; the variable `resultVar` (default `result`) is compared: numbers within `tolerance`
+ * (default 1e-6), DataFrames/Series by values (index included when it is not a plain RangeIndex,
+ * row order ignored unless `orderMatters`), lists, dicts and strings exactly.
+ * Set `resultVar: ''` to skip the comparison and rely only on `check`: Python code run after the
+ * learner's code in the same namespace, using `assert cond, "message"` (e.g. to test a function).
+ * Practice files: `<table>.csv` for each of the nine tables, and `academy.db` (SQLite) in the working folder.
+ */
+export interface PythonQuestion extends QuestionBase {
+  type: 'python';
+  solution: string;
+  starter?: string;
+  resultVar?: string;
+  check?: string;
+  tolerance?: number;
+  orderMatters?: boolean;
+}
+export type Question = McqQuestion | MultiQuestion | NumericQuestion | TextQuestion | SqlQuestion | ComputedQuestion | PythonQuestion;
 
 export interface Lesson {
   id: string;

@@ -24,6 +24,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: public/pyodide
+          key: pyodide-${{ hashFiles('scripts/fetch-pyodide.mjs') }}
+      - run: node scripts/fetch-pyodide.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
