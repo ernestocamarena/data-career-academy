@@ -8,6 +8,7 @@ import json
 import math
 import sys
 import traceback
+import warnings
 
 MAX_ROWS = 50
 _session = {}
@@ -91,7 +92,10 @@ def _figures():
     for num in plt.get_fignums():
         fig = plt.figure(num)
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", dpi=110, bbox_inches="tight")
+        with warnings.catch_warnings():
+            # Matplotlib 3.10's Agg backend warns about float pixel sizes with bbox_inches="tight"; harmless.
+            warnings.simplefilter("ignore", DeprecationWarning)
+            fig.savefig(buf, format="png", dpi=110, bbox_inches="tight")
         out.append(base64.b64encode(buf.getvalue()).decode("ascii"))
     plt.close("all")
     return out
@@ -113,11 +117,14 @@ def _format_error(exc, code=""):
     return "\n".join(lines)
 
 
-def _setup_plots():
-    """Use the non-interactive backend; plt.show() is a no-op because figures are captured after each run."""
+def _setup_plots(fresh=True):
+    """Use the non-interactive backend; plt.show() is a no-op because figures are captured after each run.
+    Fresh runs also reset styling, so a seaborn theme set in one cell doesn't leak into the next."""
     import matplotlib
 
     matplotlib.use("agg")
+    if fresh:
+        matplotlib.rcdefaults()
     import matplotlib.pyplot as plt
 
     plt.show = lambda *args, **kwargs: None
@@ -136,7 +143,7 @@ def _exec(code, ns):
 
 
 def run_cell(code, use_session=False):
-    _setup_plots()
+    _setup_plots(fresh=not use_session)
     ns = _session if use_session else _new_ns()
     out = io.StringIO()
     old = sys.stdout, sys.stderr
@@ -168,8 +175,13 @@ def _canon(v):
             v = v.to_frame()
         if isinstance(v, pd.DataFrame):
             df = v
-            if not isinstance(df.index, pd.RangeIndex) or any(n is not None for n in df.index.names):
+            idx = df.index
+            if isinstance(idx, pd.MultiIndex) or idx.name is not None or not pd.api.types.is_integer_dtype(idx):
+                # Meaningful labels (group keys, names): compare them as columns.
                 df = df.reset_index()
+            else:
+                # Unnamed integer row numbers (e.g. left over after filtering/sorting) carry no meaning.
+                df = df.reset_index(drop=True)
             return {"__table__": [[_scalar(x) for x in rec] for rec in df.itertuples(index=False, name=None)], "ncols": df.shape[1]}
         if isinstance(v, pd.Index):
             v = list(v)
@@ -213,10 +225,18 @@ def _num_eq(a, b, tol):
     return False
 
 
+def _kind(v):
+    if isinstance(v, dict) and "__table__" in v:
+        return "a DataFrame/Series"
+    return {list: "a list", dict: "a dict", str: "a string", type(None): "None"}.get(type(v), type(v).__name__)
+
+
 def _same(a, b, tol, order):
+    if isinstance(b, dict) and "__table__" in b and not (isinstance(a, dict) and "__table__" in a):
+        return False, f"Expected a DataFrame or Series, but your result is {_kind(a)}."
     if isinstance(a, dict) and "__table__" in a:
         if not (isinstance(b, dict) and "__table__" in b):
-            return False, "Expected a DataFrame/Series-like result."
+            return False, f"Expected {_kind(b)}, but your result is a DataFrame/Series."
         ra, rb = a["__table__"], b["__table__"]
         if a["ncols"] != b["ncols"]:
             return False, f"Your result has {a['ncols']} column(s) (counting a named index); expected {b['ncols']}."
@@ -230,7 +250,7 @@ def _same(a, b, tol, order):
         return True, None
     if isinstance(b, list):
         if not isinstance(a, list):
-            return False, f"Expected a list-like result, got {type(a).__name__}."
+            return False, f"Expected a list-like result, but your result is {_kind(a)}."
         if len(a) != len(b):
             return False, f"Your result has {len(a)} item(s); expected {len(b)}."
         aa, bb = (a, b) if order else (sorted(a, key=_sort_key), sorted(b, key=_sort_key))
@@ -241,7 +261,7 @@ def _same(a, b, tol, order):
         return True, None
     if isinstance(b, dict):
         if not isinstance(a, dict):
-            return False, f"Expected a dict, got {type(a).__name__}."
+            return False, f"Expected a dict, but your result is {_kind(a)}."
         if set(a) != set(b):
             return False, f"Keys differ: expected {sorted(b)}."
         for k in b:

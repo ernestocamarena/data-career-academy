@@ -11,6 +11,9 @@ export function newCard(): Card {
  * Failed items come back the next day; successful ones at 1, 3, then interval * ease days.
  */
 export function review(card: Card, quality: number, now = Date.now()): Card {
+  // A correct answer before the card is due (e.g. retaking a quiz the same day) is not a spaced
+  // review: keep the schedule instead of stretching the interval. Wrong answers still reset it.
+  if (quality >= 3 && card.reps > 0 && now < card.due) return card;
   let { ef, interval, reps, lapses } = card;
   if (quality < 3) {
     reps = 0;
