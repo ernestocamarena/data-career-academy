@@ -90,6 +90,20 @@ function norm(v: unknown): string {
   return s;
 }
 
+/** Cells equal after normalization, or both numeric and within 0.015 (absorbs round-early vs round-late differences). */
+function rowsClose(x: string, y: string): boolean {
+  if (x === y) return true;
+  const xs = x.split('\u0001');
+  const ys = y.split('\u0001');
+  if (xs.length !== ys.length) return false;
+  return xs.every((v, i) => {
+    if (v === ys[i]) return true;
+    const p = Number(v);
+    const q = Number(ys[i]);
+    return v !== 'NULL' && ys[i] !== 'NULL' && !Number.isNaN(p) && !Number.isNaN(q) && Math.abs(p - q) <= 0.015;
+  });
+}
+
 export interface GradeResult {
   correct: boolean;
   message: string;
@@ -119,7 +133,7 @@ export async function gradeSql(user: string, solution: string, orderMatters = fa
     a.sort();
     b.sort();
   }
-  const mismatch = a.findIndex((row, i) => row !== b[i]);
+  const mismatch = a.findIndex((row, i) => !rowsClose(row, b[i]));
   if (mismatch === -1) return { correct: true, actual, expected, message: 'Correct! Your result matches.' };
   return {
     correct: false,

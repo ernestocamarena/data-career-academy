@@ -36,8 +36,9 @@ export function builtMastery(p: Progress, track: Track) {
   return { mastered, built: lessons.length, total: trackLessonTotal(track) };
 }
 
-const DA_WEIGHTS: Record<string, number> = { sql: 25, excel: 10, stats: 15, python: 10, viz: 10, powerbi: 15, business: 10, career: 5 };
-const DS_WEIGHTS: Record<string, number> = { sql: 15, stats: 20, python: 20, mathml: 10, ml: 25, business: 5, viz: 5 };
+// Weights reflect 2025–26 posting research (see docs/curriculum-research.md).
+const DA_WEIGHTS: Record<string, number> = { sql: 22, excel: 13, powerbi: 14, viz: 9, stats: 12, python: 10, business: 10, tools: 3, ai: 3, career: 4 };
+const DS_WEIGHTS: Record<string, number> = { sql: 13, stats: 20, python: 20, mathml: 6, ml: 25, business: 5, viz: 3, tools: 4, ai: 4 };
 
 function weighted(p: Progress, weights: Record<string, number>) {
   let s = 0;
