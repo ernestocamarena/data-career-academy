@@ -143,7 +143,8 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
 
       {q.type === 'mcq' && (
         <div className="choices">
-          {q.choices.map((c, i) => {
+          {displayOrder(q.id, q.choices.length).map((i) => {
+            const c = q.choices[i];
             const cls = locked ? (i === q.answer ? 'right' : i === choice ? 'picked-wrong' : '') : choice === i ? 'picked' : '';
             return (
               <button key={i} className={`choice ${cls}`} disabled={locked || !!practiceSolved} onClick={() => setChoice(i)}>
@@ -156,7 +157,8 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
 
       {q.type === 'multi' && (
         <div className="choices">
-          {q.choices.map((c, i) => {
+          {displayOrder(q.id, q.choices.length).map((i) => {
+            const c = q.choices[i];
             const on = multi.includes(i);
             const cls = locked ? (q.answers.includes(i) ? 'right' : on ? 'picked-wrong' : '') : on ? 'picked' : '';
             return (
@@ -232,4 +234,17 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
       )}
     </div>
   );
+}
+
+/** Stable per-question shuffle of choice positions, so the correct answer isn't predictable by position. Grading uses original indices. */
+function displayOrder(id: string, n: number): number[] {
+  let h = 2166136261;
+  for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 16777619);
+  const order = Array.from({ length: n }, (_, k) => k);
+  for (let k = n - 1; k > 0; k--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (k + 1);
+    [order[k], order[j]] = [order[j], order[k]];
+  }
+  return order;
 }
