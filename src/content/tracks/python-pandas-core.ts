@@ -59,7 +59,7 @@ Read \`info()\` like a checklist:
 - **Non-Null Count** below the row count means missing values (\`paid_amount\` has 2,841 of 3,000: 159 pending claims).
 - **Dtype** per column. The common ones: \`int64\` (whole numbers), \`float64\` (decimals, **and any numeric column with missing values**, since NaN is a float), \`str\` (text), \`datetime64\` (dates), \`bool\`, \`category\`.
 
-> **pandas 3.0 vs 2.x:** in pandas 3.0 (what runs here) text columns get the dedicated **\`str\`** dtype. In pandas 2.x, which many employers still run, the same columns show as **\`object\`**. Same data, different label: if a tutorial or a colleague's notebook says \`object\`, read it as "text". Code like \`df.select_dtypes('object')\` written for 2.x may find nothing in 3.0; \`select_dtypes(include=['object', 'str'])\` works in both.
+> **pandas 3.0 vs 2.x:** in pandas 3.0 (what runs here) text columns get the dedicated **\`str\`** dtype. In pandas 2.x, which many employers still run, the same columns show as **\`object\`**. Same data, different label: if a tutorial or a colleague's notebook says \`object\`, read it as "text". Code written for 2.x that checks \`df[col].dtype == object\` is False for text in 3.0. \`df.select_dtypes('object')\` still picks up text columns in 3.0, but with a deprecation warning; \`select_dtypes(include=['object', 'string'])\` works in both versions without one.
 
 ### parse_dates and dtype
 
@@ -418,7 +418,7 @@ Related consequences of CoW:
 | Range | \`df.a.between(lo, hi)\` | \`BETWEEN lo AND hi\` | Number Filters → Between |
 | Text match | \`df.a.str.contains('x', case=False)\` | \`LIKE '%x%'\` | Text Filters → Contains |
 | Sort | \`df.sort_values(['a', 'b'], ascending=[True, False])\` | \`ORDER BY a, b DESC\` | Sort (levels) |
-| Top N | \`df.nlargest(5, 'a')\` | \`ORDER BY a DESC LIMIT 5\` | \`=TAKE(SORT(...),5)\` / Top 10 filter |
+| Top N | \`df.nlargest(5, 'a')\` | \`ORDER BY a DESC LIMIT 5\` | \`=TAKE(SORT(range, col, -1), 5)\` / Top 10 filter |
 | Update rows | \`df.loc[mask, 'a'] = v\` | \`UPDATE … SET a = v WHERE …\` | filter, then fill down |
 
 ## Common mistakes
@@ -608,7 +608,7 @@ import pandas as pd
 tx = pd.read_csv('transactions.csv')
 out = (tx
        .assign(is_spend=lambda d: d['category'] != 'Deposit',
-               spend=lambda d: -d['amount'].where(d['is_spend'], 0),   # positive spend, 0 for deposits
+               spend=lambda d: (-d['amount']).where(d['is_spend'], 0), # positive spend, 0 for deposits
                month=lambda d: d['txn_date'].str[:7])                  # 'YYYY-MM' from a text date
        [['txn_date', 'category', 'amount', 'is_spend', 'spend', 'month']])
 out.head()
@@ -915,6 +915,7 @@ This is the pandas version of:
 SELECT encounter_type,
        COUNT(encounter_id) AS n_encounters,
        AVG(total_charge)   AS avg_charge,
+       -- median: no built-in aggregate in SQLite (PERCENTILE_CONT in PostgreSQL)
        SUM(paid_amount)    AS total_paid,
        AVG(readmitted_30d) AS readmit_rate
 FROM encounters
@@ -1033,11 +1034,11 @@ tx[['account_id', 'txn_date', 'amount', 'txn_number', 'running_balance_change', 
 | Many metrics | \`.agg(n=('id','count'), avg=('x','mean'))\` | several aggregates | PivotTable with several Values |
 | Several keys | \`groupby(['g1', 'g2'])\` | \`GROUP BY g1, g2\` | Rows + Columns fields |
 | Keys as columns | \`as_index=False\` / \`.reset_index()\` | (always columns) | "Show in Tabular Form" |
-| Rows vs non-null | \`size()\` vs \`count()\` | \`COUNT(*)\` vs \`COUNT(col)\` | \`=ROWS()\` vs \`=COUNT()\` |
+| Rows vs non-null | \`size()\` vs \`count()\` | \`COUNT(*)\` vs \`COUNT(col)\` | \`=ROWS()\` vs \`=COUNTA()\` |
 | Group value per row | \`transform('sum')\` | \`SUM(x) OVER (PARTITION BY g)\` | \`=SUMIFS()\` on each row |
 | Filter groups | filter the summary, or \`groupby().filter(func)\` | \`HAVING\` | filter the PivotTable |
 | Rank in group | \`groupby(g)[x].rank(method=...)\` | \`RANK() OVER (...)\` | \`=RANK.EQ()\` + \`COUNTIFS\` |
-| Running total | \`groupby(g)[x].cumsum()\` | \`SUM() OVER (ORDER BY …)\` | \`=SUM($B$2:B2)\` |
+| Running total | sort, then \`groupby(g)[x].cumsum()\` | \`SUM(x) OVER (PARTITION BY g ORDER BY t)\` | \`=SUM($B$2:B2)\` |
 
 ## Common mistakes
 
@@ -1147,7 +1148,7 @@ tx[['account_id', 'txn_date', 'amount', 'txn_number', 'running_balance_change', 
         starter: "import pandas as pd\n\ntx = pd.read_csv('transactions.csv')\nresult = None  # your code here\n",
         solution: "import pandas as pd\n\ntx = pd.read_csv('transactions.csv')\nresult = tx.groupby('category')['is_fraud'].mean().sort_values(ascending=False)\n",
         orderMatters: true,
-        explanation: 'Entertainment (about 2.0%) and Dining (1.6%) lead; deposits have no fraud. With roughly 700 transactions per category and ~1% rates, each rate rests on only 5 to 15 fraud cases: check significance before acting on the ranking.',
+        explanation: 'Entertainment (about 2.0%) and Dining (1.6%) lead; deposits have no fraud. With roughly 700 transactions per category and ~1% rates, each rate rests on only 4 to 15 fraud cases: check significance before acting on the ranking.',
       },
       {
         id: 'py-10-q6', type: 'mcq', concept: 'transform',

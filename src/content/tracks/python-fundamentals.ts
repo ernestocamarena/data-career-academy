@@ -100,7 +100,7 @@ What this means at work:
 
 - **Never compare floats with \`==\`.** Use \`math.isclose\`, or round both sides.
 - **Round at the end** (for display), not at every step, or the errors add up.
-- Summing 3,000 charges gives something like \`15405397.570000002\`. That's normal; round when you report it.
+- Adding up the 2,841 paid amounts in \`encounters.csv\` (you will do it in py-2) gives \`9934588.760000005\`. That's normal; round when you report it.
 - For exact money (billing systems, ledgers), professionals use integer **cents** or the \`decimal\` module. For analysis, floats plus rounding are fine.
 - Excel and SQL \`REAL\` columns have the same issue; Excel just hides it by displaying 15 digits.
 
@@ -319,7 +319,7 @@ Common traps:
       },
       {
         id: 'py-1-q8', type: 'mcq', concept: 'floats',
-        prompt: 'You sum 3,000 encounter charges and get `15405397.570000002`. What is the right reaction?',
+        prompt: 'You add up the 2,841 paid amounts in `encounters.csv` (each with 2 decimals) and get `9934588.760000005`. What is the right reaction?',
         choices: ['The data has a corrupted row; find it', 'Normal floating-point error: keep the value and round only when you display or report it', 'Round every charge to 2 decimals before adding to fix it', 'Convert everything to strings before summing'],
         answer: 1,
         explanation: 'Tiny binary representation errors accumulate in float sums; they are expected and harmless for analysis. Round at the end (`round(total, 2)` or `f"{total:,.2f}"`). The charges already have 2 decimals, so rounding each one first does not remove the error, and strings cannot be summed.',
@@ -531,7 +531,7 @@ One line: pandas converts types, treats empty cells as NaN and loops in fast com
         starter: 'import csv\n\nresult = 0.0\nwith open("encounters.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        pass  # your code here\n',
         solution: 'import csv\n\nresult = 0.0\nwith open("encounters.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        if row["paid_amount"] != "":\n            result += float(row["paid_amount"])\n',
         hint: 'Inside the loop, skip rows where `row["paid_amount"] == ""`; otherwise add `float(row["paid_amount"])` to `result`.',
-        explanation: 'Check for the empty string before converting, because `float("")` raises ValueError. The total is about $9,934,588.76. In SQL, `SUM(paid_amount)` ignores NULLs automatically; in pandas, `.sum()` skips NaN. In plain Python you handle missing values yourself.',
+        explanation: 'Check for the empty string before converting, because `float("")` raises ValueError. The total is about $9,934,588.76 (Python shows `9934588.760000005`: the float noise from py-1, so round only for display). In SQL, `SUM(paid_amount)` ignores NULLs automatically; in pandas, `.sum()` skips NaN. In plain Python you handle missing values yourself.',
       },
       {
         id: 'py-2-p3', type: 'python', concept: 'zip',
@@ -585,8 +585,8 @@ One line: pandas converts types, treats empty cells as NaN and loops in fast com
         id: 'py-2-q4', type: 'python', concept: 'csv-module',
         prompt: 'Using `csv.DictReader` on `transactions.csv` (no pandas), compute the total **Dining** spend as a **positive** number (spending amounts are stored as negatives). Store the unrounded float in `result`.',
         starter: 'import csv\n\nresult = None  # your code here\n',
-        solution: 'import csv\n\nresult = 0.0\nwith open("transactions.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        if row["category"] == "Dining":\n            result += -float(row["amount"])\n',
-        explanation: 'Loop over rows, keep those with `category == "Dining"`, convert `amount` to float and subtract it (or add its negative). Total ≈ $48,181.61. SQL: `SELECT -SUM(amount) FROM transactions WHERE category = \'Dining\'`.',
+        solution: 'import csv\n\nresult = 0.0\nwith open("transactions.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        if row["category"] == "Dining":\n            result -= float(row["amount"])  # spending is negative, so subtracting adds it as a positive\n',
+        explanation: 'Loop over rows, keep those with `category == "Dining"`, convert `amount` to float and subtract it: spending is stored as a negative number, so subtracting it grows a positive total. Total ≈ $48,181.61. SQL: `SELECT -SUM(amount) FROM transactions WHERE category = \'Dining\'`.',
       },
       {
         id: 'py-2-q5', type: 'python', concept: 'accumulator',
@@ -899,8 +899,8 @@ print(json.dumps(user["subscription"]))                    # Python -> JSON text
         id: 'py-3-q8', type: 'python', concept: 'lookup-join',
         prompt: 'Join two files without pandas: build a dict from `customers.csv` mapping `customer_id` → `segment`, then loop over `accounts.csv` and add up `balance` per segment. Store a dict `{segment: total_balance}` (unrounded) in `result`.',
         starter: 'import csv\nfrom collections import defaultdict\n\nresult = None  # your code here\n',
-        solution: 'import csv\nfrom collections import defaultdict\n\nsegment_of = {}\nwith open("customers.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        segment_of[row["customer_id"]] = row["segment"]\n\nresult = defaultdict(float)\nwith open("accounts.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        result[segment_of[row["customer_id"]]] += float(row["balance"])\n\nresult = dict(result)\n',
-        explanation: 'The small table becomes a lookup dict (a VLOOKUP / LEFT JOIN), then you aggregate the big table by the looked-up key. Totals: Affluent ≈ $2.99M, Private ≈ $2.60M, Mass ≈ $1.68M. Private has only 10% of customers but nearly as much money as Affluent, a typical wealth-management pattern.',
+        solution: 'import csv\nfrom collections import defaultdict\n\nsegment_of = {}\nwith open("customers.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        segment_of[row["customer_id"]] = row["segment"]\n\ntotals = defaultdict(float)\nwith open("accounts.csv", newline="") as f:\n    for row in csv.DictReader(f):\n        segment = segment_of[row["customer_id"]]\n        totals[segment] += float(row["balance"])\n\nresult = dict(totals)\n',
+        explanation: 'The small table becomes a lookup dict (a VLOOKUP / LEFT JOIN), then you aggregate the big table by the looked-up key. Totals: Affluent ≈ $2.99M, Private ≈ $2.60M, Mass ≈ $1.68M. Private has only 35 of the 400 customers (under 9%) but nearly as much money as Affluent, a typical wealth-management pattern.',
       },
     ],
     takeaways: [
@@ -1428,8 +1428,8 @@ for v in ["386.81", "-50", "n/a"]:
         id: 'py-5-p4', type: 'python', concept: 'try-except', orderMatters: true,
         prompt: 'Parse the raw amounts below. For each value, remove `$` and `,` and convert with `float()`. Values that **still** fail (raise ValueError) are skipped. Store the list of parsed floats, in the original order, in `result`.',
         starter: 'raw = ["1,200", "n/a", "350.5", "", "$75", "12O", "-40"]\n\nresult = []\nfor r in raw:\n    result.append(float(r.replace("$", "").replace(",", "")))\n',
-        solution: 'raw = ["1,200", "n/a", "350.5", "", "$75", "12O", "-40"]\n\nresult = []\nfor r in raw:\n    try:\n        value = float(r.replace("$", "").replace(",", ""))\n    except ValueError:\n        continue\n    else:\n        result.append(value)\n',
-        hint: 'Wrap the `float(...)` call in `try:` and catch `except ValueError:` (skip with `continue`). Append in the `else:` block, or right after the conversion inside `try`.',
+        solution: 'raw = ["1,200", "n/a", "350.5", "", "$75", "12O", "-40"]\n\nresult = []\nfor r in raw:\n    try:\n        value = float(r.replace("$", "").replace(",", ""))\n    except ValueError:\n        continue  # skip values that still do not parse\n    result.append(value)\n',
+        hint: 'Wrap the `float(...)` call in `try:` and catch `except ValueError:` and skip the value with `continue`. Append after the `try` block (or in an `else:` block).',
         explanation: '`"n/a"`, `""` and `"12O"` (letter O, a classic data-entry typo) fail; the rest parse: `[1200.0, 350.5, 75.0, -40.0]`. Catch only `ValueError` so real bugs still surface, and in production also count the skipped values so you can report them.',
       },
       {
@@ -1677,7 +1677,7 @@ for i in range(k, len(daily_signups)):
 
 > **Interview tip:** If you're stuck, write the brute-force version, say its complexity, and then improve it. A working O(n²) answer with a clear explanation beats an unfinished clever one. Finish by running at least one edge case (empty input, ties, duplicates).
 
-> **On the job:** These patterns are everyday tools: dedupe event logs (our \`events\` table has 4 exact duplicates), find matching transaction pairs in reconciliation, sessionize clickstreams for product metrics, compute 7-day moving averages for dashboards.
+> **On the job:** These patterns are everyday tools: dedupe event logs (our \`events\` table has 4 duplicate events: same user, event and timestamp), find matching transaction pairs in reconciliation, sessionize clickstreams for product metrics, compute 7-day moving averages for dashboards.
 
 > **AI in practice:** AI tools solve these problems instantly, which is why interviews test *your* reasoning: explaining the approach, the complexity and the edge cases. Practice saying the explanation without looking.
 `,
@@ -1710,7 +1710,7 @@ for i in range(k, len(daily_signups)):
         id: 'py-6-p3', type: 'python', concept: 'two-sum', resultVar: '',
         prompt: 'A customer disputes a charge of `target` cents and says it was two transactions. Write `two_sum(amounts, target)` that returns a tuple `(i, j)` of indexes with `i < j` and `amounts[i] + amounts[j] == target`, or `None` if no pair exists. Scan left to right and return the **first `j`** that completes a pair. Aim for one pass.\n\n```python\ntwo_sum([4500, 12000, 3050, 7500, 990], 10550)  # (2, 3)\n```',
         starter: 'def two_sum(amounts, target):\n    pass  # your code here\n',
-        solution: 'def two_sum(amounts, target):\n    seen = {}\n    for j, x in enumerate(amounts):\n        if target - x in seen:\n            return (seen[target - x], j)\n        if x not in seen:\n            seen[x] = j\n    return None\n',
+        solution: 'def two_sum(amounts, target):\n    seen = {}\n    for j, x in enumerate(amounts):\n        if target - x in seen:\n            return (seen[target - x], j)\n        seen[x] = j\n    return None\n',
         check: 'r = two_sum([4500, 12000, 3050, 7500, 990], 10550)\nassert r == (2, 3), f"basic case: got {r!r}, expected (2, 3)"\nassert two_sum([500, 500], 1000) == (0, 1), "the same value can be used twice if it appears twice"\nassert two_sum([1000], 2000) is None, "a single item cannot pair with itself"\nassert two_sum([100, 200, 300], 1000) is None, "no pair should return None"\nassert two_sum([], 5) is None, "empty input should return None"\n',
         hint: 'Keep a dict `value -> index` of what you have seen. For each `x` at index `j`, check whether `target - x` is already in the dict before adding `x`.',
         explanation: '**Approach:** for each amount, the partner you need is `target - x`; look it up in a dict of values seen so far, then record the current value. Checking *before* inserting prevents pairing an item with itself. **Complexity:** O(n) time, O(n) memory, versus O(n²) for checking every pair with two nested loops. Amounts are integer cents so `==` is exact; with float dollars you would need rounding or a tolerance.',
@@ -1763,9 +1763,9 @@ for i in range(k, len(daily_signups)):
         id: 'py-6-q4', type: 'python', concept: 'validation', resultVar: '',
         prompt: 'Write `validate_event(rec)` for event dicts. Return a **list of the names of the invalid fields**, in this order, or `[]` if the record is valid:\n\n1. `"user_id"`: missing, `None`, or not a positive int\n2. `"event_name"`: missing or not one of `signup, onboarding_complete, session_start, create_project, share_project, upgrade, cancel`\n3. `"event_time"`: missing or not parseable as `"%Y-%m-%d %H:%M:%S"`',
         starter: 'from datetime import datetime\n\nVALID_EVENTS = {"signup", "onboarding_complete", "session_start", "create_project", "share_project", "upgrade", "cancel"}\n\ndef validate_event(rec):\n    problems = []\n    # your code here\n    return problems\n',
-        solution: 'from datetime import datetime\n\nVALID_EVENTS = {"signup", "onboarding_complete", "session_start", "create_project", "share_project", "upgrade", "cancel"}\n\ndef validate_event(rec):\n    problems = []\n    uid = rec.get("user_id")\n    if not isinstance(uid, int) or isinstance(uid, bool) or uid <= 0:\n        problems.append("user_id")\n    if rec.get("event_name") not in VALID_EVENTS:\n        problems.append("event_name")\n    try:\n        datetime.strptime(rec.get("event_time") or "", "%Y-%m-%d %H:%M:%S")\n    except (ValueError, TypeError):\n        problems.append("event_time")\n    return problems\n',
+        solution: 'from datetime import datetime\n\nVALID_EVENTS = {"signup", "onboarding_complete", "session_start", "create_project", "share_project", "upgrade", "cancel"}\n\ndef validate_event(rec):\n    problems = []\n    uid = rec.get("user_id")\n    if not isinstance(uid, int) or isinstance(uid, bool) or uid <= 0:\n        problems.append("user_id")\n    if rec.get("event_name") not in VALID_EVENTS:\n        problems.append("event_name")\n    try:\n        datetime.strptime(rec.get("event_time"), "%Y-%m-%d %H:%M:%S")\n    except (ValueError, TypeError):  # bad format or date / missing (None)\n        problems.append("event_time")\n    return problems\n',
         check: 'ok = {"user_id": 42, "event_name": "upgrade", "event_time": "2025-03-04 10:15:00"}\nassert validate_event(ok) == [], f"a valid record should return []: got {validate_event(ok)!r}"\nr = validate_event({"user_id": None, "event_name": "upgrade", "event_time": "2025-03-04 10:15:00"})\nassert r == ["user_id"], f"user_id None: got {r!r}"\nr = validate_event({"user_id": -3, "event_name": "Upgrade", "event_time": "2025-03-04"})\nassert r == ["user_id", "event_name", "event_time"], f"negative id, wrong-case event, date without time: got {r!r}"\nr = validate_event({"event_name": "signup"})\nassert r == ["user_id", "event_time"], f"missing keys must be reported, not raise KeyError: got {r!r}"\nr = validate_event({"user_id": 7, "event_name": "cancel", "event_time": "2025-02-30 09:00:00"})\nassert r == ["event_time"], f"Feb 30 is not a real date: got {r!r}"\n',
-        explanation: '**Approach:** check each rule independently with `rec.get(...)` (so missing keys never raise KeyError) and collect failures in a list, so the caller learns *every* problem at once. Use a set for allowed event names (O(1) lookups) and let `strptime` judge real dates (it rejects Feb 30). `isinstance(uid, bool)` excludes `True`, which Python treats as an int. **Complexity:** O(1) per record, O(n) for a file. In production, failed records go to a quarantine table with their problem list.',
+        explanation: '**Approach:** check each rule independently with `rec.get(...)` (so missing keys never raise KeyError) and collect failures in a list, so the caller learns *every* problem at once. Use a set for allowed event names (O(1) lookups) and let `strptime` judge real dates (it rejects Feb 30 with ValueError, and a missing value, `None`, with TypeError). `isinstance(uid, bool)` excludes `True`, which Python treats as an int. **Complexity:** O(1) per record, O(n) for a file. In production, failed records go to a quarantine table with their problem list.',
       },
       {
         id: 'py-6-q5', type: 'mcq', concept: 'complexity',
@@ -1793,11 +1793,11 @@ for i in range(k, len(daily_signups)):
         choices: [
           '`heapq.nlargest(10, totals.items(), key=lambda kv: kv[1])` avoids sorting everything (about O(n log 10)); `sorted(...)[:10]` works too but costs O(n log n)',
           'Only a full sort gives the correct top 10',
-          '`max()` called 10 times is the fastest correct approach',
+          'Call `max(totals)` 10 times, deleting the winner each time: `max` on a dict compares the spend values',
           'Dicts are already ordered by value, so take the first 10 keys',
         ],
         answer: 0,
-        explanation: 'A heap of size k keeps the best 10 seen so far, so the work is about n·log k. Sorting gives the same answer at O(n log n): fine to mention as the simple version. Calling `max` 10 times (removing each winner) is 10 full passes and mutates the data; dicts keep **insertion** order, not value order.',
+        explanation: 'A heap of size k keeps the best 10 seen so far, so the work is about n·log k. Sorting gives the same answer at O(n log n): fine to mention as the simple version. `max(totals)` iterates over the dict\'s **keys**, so it returns the alphabetically last merchant name, not the biggest spender (you would need `key=totals.get`), and deleting winners destroys the data; dicts keep **insertion** order, not value order.',
       },
       {
         id: 'py-6-q8', type: 'python', concept: 'reconciliation', resultVar: '',

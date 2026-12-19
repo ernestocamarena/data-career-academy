@@ -6,7 +6,6 @@ const snsDocs = { title: 'seaborn tutorial (official)', url: 'https://seaborn.py
 const kaggleViz = { title: 'Kaggle Learn: Data Visualization (free course)', url: 'https://www.kaggle.com/learn/data-visualization', kind: 'practice' as const };
 const smDocs = { title: 'statsmodels documentation', url: 'https://www.statsmodels.org/stable/index.html', kind: 'docs' as const };
 const scipyStats = { title: 'SciPy: statistical functions (scipy.stats)', url: 'https://docs.scipy.org/doc/scipy/reference/stats.html', kind: 'docs' as const };
-const pandasGuide = { title: 'pandas user guide', url: 'https://pandas.pydata.org/docs/user_guide/index.html', kind: 'docs' as const };
 
 /**
  * Plot checks: graded on the learner's figure (captured and closed only after `check` runs),
@@ -140,7 +139,7 @@ plt.show()
 
 - \`plt.subplots(1, 2)\` returns **(figure, array of Axes)**. For a grid, \`plt.subplots(2, 2)\` gives a 2×2 array: \`axes[0, 1]\`, or loop over \`axes.flat\`.
 - \`layout='constrained'\` (or \`fig.tight_layout()\`) stops titles and labels from overlapping.
-- \`alpha\` (transparency) and a small marker size \`s\` make 3,000 overlapping points readable. You can already see the fan shape that the regression lessons called heteroscedasticity.
+- \`alpha\` (transparency) and a small marker size \`s\` make ~2,800 overlapping points readable. You can already see the fan shape that the regression lessons called heteroscedasticity.
 
 ## Percent axes and annotations
 
@@ -459,7 +458,7 @@ assert ax.get_title().strip().lower() == 'encounters by type', "Set the title to
           'It only matters for horizontal bars',
         ],
         answer: 0,
-        explanation: 'A bar from 90 to 100 drawn on an axis starting at 85 looks 3× a bar from 90 to 95. Lines show change; a zoomed y-axis is acceptable when labeled. matplotlib can draw truncated bars (that\'s the danger), and the rule applies to both orientations.',
+        explanation: 'On an axis starting at 85, a bar of 100 (drawn 15 units long) looks 3× a bar of 90 (5 units long), although 100 is only 11% more than 90. Lines show change; a zoomed y-axis is acceptable when labeled. matplotlib can draw truncated bars (that\'s the danger), and the rule applies to both orientations.',
       },
       {
         id: 'py-17-q5', type: 'python', concept: 'plot-data-prep',
@@ -485,9 +484,9 @@ ax = result.plot(title='Signups per month by device')`,
       {
         id: 'py-17-q6', type: 'mcq', concept: 'percent-axis',
         prompt: 'Your y values are upgrade rates stored as fractions (0.25 = 25%). You write `ax.yaxis.set_major_formatter(mtick.PercentFormatter())`. What does the tick at 0.25 show?',
-        choices: ['0.25%', '25%', '2500%', '0.25'],
+        choices: ['About 0.25% (a label like "0.250%"): 100 times too small', '25%', '2500%', '0.25 (no % sign)'],
         answer: 0,
-        explanation: '`PercentFormatter()` defaults to `xmax=100`, meaning "the data are already percentages", so 0.25 is shown as 0.25%. For fractions use `PercentFormatter(xmax=1.0)`, or format strings like `\'{x:.0%}\'`.',
+        explanation: '`PercentFormatter()` defaults to `xmax=100`, meaning "the data are already percentages", so 0.25 is labeled as a quarter of one percent ("0.250%"; the number of decimals adapts to the axis range). For fractions use `PercentFormatter(xmax=1.0)`, or format strings like `\'{x:.0%}\'`.',
       },
       {
         id: 'py-17-q7', type: 'multi', concept: 'chart-integrity',
@@ -606,7 +605,7 @@ plt.show()
 paid.groupby('insurance_type')['collection_rate'].median().round(3)
 \`\`\`
 
-- **Box plot:** the box is the IQR (Q1 to Q3), the line is the median, whiskers reach 1.5 × IQR, dots beyond are outliers (the same rule as the descriptive-stats lesson).
+- **Box plot:** the box is the IQR (Q1 to Q3), the line is the median, whiskers reach the farthest points within 1.5 × IQR of the box, dots beyond are outliers (the same rule as the descriptive-stats lesson).
 - **Violin:** a mirrored KDE. It shows bimodality that a box hides. \`cut=0\` stops it at the data's min and max.
 - \`order=\` sorts the categories (seaborn otherwise uses order of appearance).
 
@@ -687,7 +686,7 @@ readmit.round(3)
 
 - A **correlation matrix** needs a **diverging** colormap centered at 0 with \`vmin=-1, vmax=1\`; otherwise a weak 0.1 can look as dark as a strong 0.9.
 - A **rate table** (PivotTable of means) uses a **sequential** colormap. \`fmt='.1%'\` formats fractions as percentages.
-- Small cells make noisy rates: 37 Self-pay stays split by sex leaves ~20 per cell. Show counts next to rates when you present this.
+- Small cells make noisy rates: 45 Self-pay stays split by sex leaves 21–24 per cell. Show counts next to rates when you present this.
 
 ## Counts and small multiples
 
@@ -828,7 +827,7 @@ ax.set_title('Upgrade rate by channel (95% CI)')`,
         check: FIG + `assert len(ax.patches) == 5, f"Expected 5 bars (one per channel), found {len(ax.patches)}."
 assert len(ax.lines) >= 5, "Keep the error bars (the default errorbar=('ci', 95))."`,
         hint: 'Mean of a 0/1 column = rate. `sns.barplot(data=users, x=\'acquisition_channel\', y=\'upgraded\', seed=0)` computes the same means and adds CIs.',
-        explanation: 'Referral ≈ 26% vs Paid Search ≈ 16%, but Email (n = 113) has a wide CI. The bars are the same numbers as `result`; the error bars show how precisely each rate is known. The overall channel test in the stats track was borderline (χ² p ≈ 0.05).',
+        explanation: 'Referral ≈ 26% vs Paid Search ≈ 16%, but Email (n = 113) has a wide CI. The bars are the same numbers as `result`; the error bars show how precisely each rate is known. A chi-square test of upgraded × channel is borderline (p ≈ 0.052; you will run it in py-19).',
       },
       {
         id: 'py-18-p4', type: 'python', concept: 'heatmap',
@@ -964,7 +963,7 @@ inp = enc[enc['encounter_type'] == 'Inpatient'].merge(pat[['patient_id', 'insura
 result = inp.pivot_table(index='insurance_type', columns='sex', values='readmitted_30d', aggfunc='mean')
 ax = sns.heatmap(result, annot=True, fmt='.1%', cmap='Blues')`,
         check: FIG + `assert len(ax.collections) >= 1 and len(ax.texts) >= 8, "Draw the table with sns.heatmap(result, annot=True)."`,
-        explanation: 'This is a PivotTable of means (rows insurance, columns sex). `pivot_table` drops patients with unknown insurance automatically because NaN keys are excluded from groups. Rates range roughly 13–24%, but each cell has only 20–80 stays, so most of the variation is noise (the chi-square test on insurance alone gave p ≈ 0.68).',
+        explanation: 'This is a PivotTable of means (rows insurance, columns sex). `pivot_table` drops patients with unknown insurance automatically because NaN keys are excluded from groups. Rates range from 12.5% to 24%, but each cell has only 21–75 stays, so most of the variation is noise (the chi-square test on insurance alone gave p ≈ 0.68).',
       },
       {
         id: 'py-18-q6', type: 'mcq', concept: 'ci-overlap',
@@ -1014,5 +1013,531 @@ ax = sns.heatmap(result, annot=True, fmt='.1%', cmap='Blues')`,
       'Set sns.set_theme(style="whitegrid", palette="colorblind") once at the top of a notebook for consistent, accessible charts.',
     ],
     reflection: 'A stakeholder sees two seaborn bars with overlapping error bars and says "so there is no difference". Explain what the error bars represent and how you would actually answer the question.',
+  },
+  // ------------------------------------------------------------------
+  {
+    id: 'py-19',
+    title: 'Statistics in Python: scipy.stats and statsmodels',
+    minutes: 75,
+    objectives: [
+      'Run one-sample, Welch and paired t-tests with scipy.stats and read the result object (statistic, pvalue, df, confidence_interval)',
+      'Test categorical relationships with chi2_contingency and proportions with statsmodels (proportions_ztest, proportion_confint)',
+      'Build a reproducible bootstrap confidence interval with np.random.default_rng(seed)',
+      'Fit regressions with statsmodels formulas, including C() dummies and interactions, and read the summary table',
+      'Preview logistic regression for a yes/no outcome and interpret an odds ratio',
+    ],
+    body: `
+## Why do stats in Python?
+
+In the statistics track you ran these tests with formulas, Excel's \`T.TEST\` and the Data Analysis ToolPak. In Python the same tests are one line each, they run on the full dataset without copy-pasting ranges, and the code **documents exactly what you did**, which is what a reviewer of a take-home or an A/B readout wants to see.
+
+Three libraries cover almost everything an analyst needs:
+
+| Library | Use it for | Import |
+|---|---|---|
+| **scipy.stats** | classic tests: t-tests, chi-square, distributions, bootstrap | \`from scipy import stats\` |
+| **statsmodels** | models with a summary table (OLS, logistic), tests for proportions | \`import statsmodels.formula.api as smf\` |
+| **NumPy** | simulation and bootstrap with a seeded random generator | \`import numpy as np\` |
+
+Every result below reproduces a number from the statistics track, so you can check the code against what you already know.
+
+## t-tests: \`ttest_ind\`, \`ttest_1samp\`, \`ttest_rel\`
+
+| Design | scipy function | Excel equivalent |
+|---|---|---|
+| Two independent groups (Welch) | \`stats.ttest_ind(a, b, equal_var=False)\` | \`T.TEST(a, b, 2, 3)\` |
+| One group vs a fixed value | \`stats.ttest_1samp(x, popmean)\` | t by hand + \`T.DIST.2T\` |
+| Same units measured twice | \`stats.ttest_rel(after, before)\` | \`T.TEST(a, b, 2, 1)\` |
+
+\`\`\`pyrun
+import pandas as pd
+from scipy import stats
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+commercial = df.loc[df['insurance_type'] == 'Commercial', 'total_charge']
+medicaid = df.loc[df['insurance_type'] == 'Medicaid', 'total_charge']
+
+welch = stats.ttest_ind(commercial, medicaid, equal_var=False)   # Welch: do NOT assume equal variances
+print(f"Welch:  t = {welch.statistic:.2f}, df = {welch.df:.1f}, p = {welch.pvalue:.3f}")
+ci = welch.confidence_interval()                                  # 95% CI for mean(commercial) - mean(medicaid)
+print(f"Difference in means: {commercial.mean() - medicaid.mean():,.0f}, 95% CI ({ci.low:,.0f}, {ci.high:,.0f})")
+print(f"Pooled (equal_var=True, the default!): p = {stats.ttest_ind(commercial, medicaid).pvalue:.3f}")
+
+inpatient_los = enc.loc[enc['encounter_type'] == 'Inpatient', 'length_of_stay']
+one = stats.ttest_1samp(inpatient_los, popmean=4.5)
+ci1 = one.confidence_interval()
+print(f"One-sample vs 4.5 days: t = {one.statistic:.2f}, p = {one.pvalue:.4f}, 95% CI ({ci1.low:.2f}, {ci1.high:.2f})")
+\`\`\`
+
+The numbers match the statistics track: Welch **t = 1.30, df ≈ 1,332, p ≈ 0.192** (Commercial vs Medicaid charges, no evidence of a difference), and the one-sample test of inpatient stays against 4.5 days gives **t ≈ 3.67, p ≈ 0.0003** with the CI 4.72–5.24 days.
+
+- The result is an object: \`.statistic\`, \`.pvalue\`, \`.df\`, and \`.confidence_interval()\` (95% unless you pass \`confidence_level=0.9\`). Old code unpacks it as \`t, p = stats.ttest_ind(...)\`, which still works.
+- **\`ttest_ind\` defaults to \`equal_var=True\`** (the pooled test, p ≈ 0.216 here). Always write \`equal_var=False\` for Welch. This is the most common mistake in AI-written and interview code.
+- Two-sided by default. For a one-sided test pass \`alternative='greater'\` or \`'less'\` (decide **before** looking at the data).
+
+### Paired data
+
+\`\`\`pyrun
+from scipy import stats
+
+# the blood-pressure example from the stats track: the same 8 patients, before and after
+before = [148, 152, 139, 160, 145, 155, 150, 142]
+after = [141, 147, 138, 151, 140, 149, 146, 140]
+
+paired = stats.ttest_rel(before, after)                     # tests the mean of (before - after)
+wrong = stats.ttest_ind(before, after, equal_var=False)     # ignores the pairing
+print(f"Paired: t = {paired.statistic:.2f}, p = {paired.pvalue:.4f}")
+print(f"Welch on paired data (wrong design): t = {wrong.statistic:.2f}, p = {wrong.pvalue:.3f}")
+\`\`\`
+
+Paired **t ≈ 5.33, p ≈ 0.001** vs **p ≈ 0.13** when the pairing is ignored: same numbers, opposite conclusions. \`ttest_rel(a, b)\` needs the two arrays **aligned row by row** (patient 1 in position 1 of both). With pandas, build one row per unit first (a pivot with one column per period) and pass the two columns.
+
+> **Watch out for NaN:** scipy's default is \`nan_policy='propagate'\`: a single missing value (for example a pending \`paid_amount\`) makes the whole result \`nan\`. Drop missing values deliberately (\`.dropna()\`) so you know how many rows you lost, or pass \`nan_policy='omit'\`.
+
+## Chi-square tests: \`chi2_contingency\`
+
+Give it a **table of counts** (a \`pd.crosstab\`), never percentages:
+
+\`\`\`pyrun
+import pandas as pd
+from scipy import stats
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+inp = enc[enc['encounter_type'] == 'Inpatient'].merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+table = pd.crosstab(inp['insurance_type'], inp['readmitted_30d'])   # counts; unknown insurance drops out
+res = stats.chi2_contingency(table)
+print(f"chi2 = {res.statistic:.3f}, df = {res.dof}, p = {res.pvalue:.3f}")
+print("Expected counts (all should be >= 5):")
+print(pd.DataFrame(res.expected_freq, index=table.index, columns=table.columns).round(1))
+table
+\`\`\`
+
+**χ² ≈ 1.53, df = 3, p ≈ 0.675**, the stats track's result: readmission rates by insurance are consistent with chance. \`res.expected_freq\` lets you check the "expected count ≥ 5" condition (smallest here ≈ 7.6).
+
+- On a **2×2** table, \`chi2_contingency\` applies **Yates' continuity correction** by default, so its p-value is a bit larger than the two-proportion z-test's. Pass \`correction=False\` to get exactly z² and the same p-value. Larger tables are unaffected.
+- Tiny expected counts: use \`stats.fisher_exact(table_2x2)\` instead.
+
+## Proportions with statsmodels
+
+\`\`\`pyrun
+from statsmodels.stats.proportion import proportions_ztest, proportion_confint, confint_proportions_2indep
+
+# 1) One proportion vs a benchmark: 62 of 364 inpatient stays were readmitted. H0: p = 0.15
+z, p = proportions_ztest(count=62, nobs=364, value=0.15, prop_var=0.15, alternative='larger')
+print(f"Readmission vs 15%: z = {z:.2f}, one-sided p = {p:.2f}")
+
+# 2) Confidence intervals for one proportion
+print("Normal (Wald):", [round(v, 3) for v in proportion_confint(62, 364, alpha=0.05, method='normal')])
+print("Wilson:       ", [round(v, 3) for v in proportion_confint(62, 364, alpha=0.05, method='wilson')])
+
+# 3) A/B test from the experiments module: 1,310/10,000 treatment vs 1,200/10,000 control
+z, p = proportions_ztest(count=[1310, 1200], nobs=[10000, 10000])        # pooled SE, two-sided
+low, high = confint_proportions_2indep(1310, 10000, 1200, 10000, compare='diff', method='wald')
+print(f"A/B: z = {z:.2f}, p = {p:.3f}, 95% CI for the difference ({low:+.4f}, {high:+.4f})")
+\`\`\`
+
+All three match the stats track: readmission vs 15% **z ≈ 1.09, p ≈ 0.14**; the Wald CI **13.2%–20.9%**; the A/B test **z ≈ 2.35, p ≈ 0.019, CI +0.2 to +2.0 points**.
+
+- **Gotcha:** for one proportion, \`proportions_ztest\` by default computes the standard error from the **sample** proportion p̂, not from the null value. Without \`prop_var=0.15\` you get z ≈ 1.03 instead of the textbook 1.09. Small here, but it's the kind of discrepancy reviewers ask about.
+- **Wilson** intervals behave better than the normal formula for small samples and rates near 0 or 1 (fraud, rare adverse events). Prefer \`method='wilson'\` in practice.
+
+## Bootstrap with a seeded generator
+
+For a median, a ratio or a percentile there's no simple SE formula: resample instead (stats-22). Use NumPy's **Generator** with a fixed seed so anyone rerunning your notebook gets the same interval:
+
+\`\`\`pyrun
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+enc = pd.read_csv('encounters.csv')
+x = enc.loc[enc['encounter_type'] == 'Inpatient', 'total_charge'].to_numpy()
+
+rng = np.random.default_rng(42)                                   # seeded and reproducible
+samples = rng.choice(x, size=(10_000, len(x)), replace=True)      # 10,000 bootstrap samples at once
+medians = np.median(samples, axis=1)                              # one median per sample (row)
+low, high = np.percentile(medians, [2.5, 97.5])
+print(f"Median inpatient charge {np.median(x):,.0f}; 95% bootstrap CI ({low:,.0f}, {high:,.0f})")
+
+# the same percentile interval with scipy's helper
+res = stats.bootstrap((x,), np.median, n_resamples=10_000, method='percentile', rng=np.random.default_rng(42))
+print(res.confidence_interval)
+\`\`\`
+
+The median stay costs about **$5,146**, with a 95% CI of roughly **$3,732 to $8,065**. The interval is lopsided, which a mean ± 1.96·SE formula could never show.
+
+- \`np.random.default_rng(seed)\` is the modern API. You'll still see \`np.random.seed(42)\` + \`np.random.choice\` in older code: it works, but it sets one hidden global state that any other library call can disturb.
+- Resample the **unit you randomized or sampled** (users, patients), not rows like page views (stats-32).
+- \`stats.bootstrap\` (whose \`rng=\` argument was called \`random_state=\` in older SciPy) defaults to the BCa method, which corrects for skew and gives slightly different numbers. Say which method you used.
+
+## Regression with statsmodels formulas
+
+\`smf.ols('y ~ x1 + x2', data=df)\` uses **R-style formulas**: you name columns and statsmodels builds the design matrix, including the intercept and dummies:
+
+| Formula | Meaning |
+|---|---|
+| \`paid_amount ~ total_charge\` | simple regression |
+| \`+ C(insurance_type)\` | dummies for each level except the reference (alphabetically first: Commercial) |
+| \`C(encounter_type, Treatment('Outpatient'))\` | choose the reference level yourself |
+| \`total_charge * C(insurance_type)\` | main effects **plus** interactions (\`a * b\` = \`a + b + a:b\`) |
+| \`np.log(total_charge)\` | transform inside the formula |
+
+\`\`\`pyrun
+import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+model = smf.ols('paid_amount ~ total_charge + C(insurance_type)', data=df).fit()
+print(model.summary())
+\`\`\`
+
+This is the stats track's ToolPak output, row for row: intercept 645.09, total_charge 0.6969, Medicare −569.67, Medicaid −1,229.57, Self-pay −2,554.34, R² 0.950, **n = 2,758**. How to read the summary:
+
+| Part | What it tells you |
+|---|---|
+| **No. Observations** | rows actually used. Formulas silently **drop rows with NaN** in any model column (here pending claims and unknown insurance: 3,000 → 2,758). Always check it |
+| **coef** | the bᵢ. \`C(insurance_type)[T.Self-pay]\` = −2,554: for the same charge, Self-pay pays about $2,554 less than **Commercial** (the reference) |
+| **std err, t, P>\\|t\\|** | SE, coef ÷ SE, and the p-value for H₀: coefficient = 0 |
+| **[0.025 0.975]** | 95% CI for each coefficient |
+| **R-squared / Adj. R-squared** | variance explained; adjusted penalizes extra predictors |
+| **F-statistic, Prob (F)** | does the model as a whole beat "intercept only"? |
+| **AIC / BIC** | compare models on the same rows: lower is better |
+| **Notes** | warnings, e.g. a large condition number (scale or multicollinearity) |
+
+Pull pieces programmatically with \`model.params\`, \`model.pvalues\`, \`model.conf_int()\`, \`model.rsquared\`, \`model.nobs\`, and predictions with \`model.predict(new_df)\`.
+
+### Interactions: different slopes per group
+
+\`\`\`pyrun
+import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+inter = smf.ols('paid_amount ~ total_charge * C(insurance_type)', data=df).fit()
+b = inter.params
+slopes = {'Commercial': b['total_charge']}
+for level in ['Medicaid', 'Medicare', 'Self-pay']:
+    slopes[level] = b['total_charge'] + b[f'total_charge:C(insurance_type)[T.{level}]']
+print({k: round(float(v), 3) for k, v in slopes.items()}, ' R² =', round(inter.rsquared, 3))
+
+robust = smf.ols('paid_amount ~ total_charge + C(insurance_type)', data=df).fit(cov_type='HC3')
+robust.bse.round(4)   # heteroscedasticity-robust standard errors
+\`\`\`
+
+Slopes of about **0.818 (Commercial), 0.711 (Medicare), 0.576 (Medicaid) and 0.346 (Self-pay)**, R² **0.996**: each payer pays a different share of every dollar, exactly the stats-26 result (and the four lines you saw in the seaborn scatter). The interaction term is the **change in slope** versus the reference.
+
+The last line refits with **robust (HC3) standard errors**. Payments fan out as charges grow (heteroscedasticity, stats-27), so the default SEs are too optimistic: the Self-pay SE roughly doubles (81 → 160). Coefficients don't change, only their uncertainty. Robust SEs are a sensible default for this kind of money data.
+
+## Preview: logistic regression for yes/no outcomes
+
+Readmitted, churned, fraud, converted: when y is 0/1, linear regression can predict values below 0 or above 1. **Logistic regression** models the log-odds instead, and the same formula interface works:
+
+\`\`\`pyrun
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+inp = enc[enc['encounter_type'] == 'Inpatient'].merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+logit = smf.logit('readmitted_30d ~ C(insurance_type)', data=inp).fit(disp=0)   # disp=0 hides the fitting log
+out = pd.DataFrame({'odds_ratio': np.exp(logit.params), 'p_value': logit.pvalues})
+out.round(3)
+\`\`\`
+
+- Coefficients are in **log-odds**; \`np.exp(coef)\` turns them into **odds ratios**. Medicaid's odds ratio ≈ **1.54**: the odds of readmission are about 54% higher than for Commercial patients. With a single categorical predictor this is exactly the crosstab's odds ratio: (17/64) ÷ (21/122) ≈ 1.54.
+- But p ≈ 0.23 (the CI for the odds ratio runs from about 0.76 to 3.1): consistent with the chi-square test's p ≈ 0.675. A big-looking ratio from 81 stays is not evidence.
+- Odds ratios are **not** risk ratios: 17/81 = 21.0% vs 21/143 = 14.7% is a risk ratio of 1.43. Say "odds" when you report a logistic model.
+- The ML track builds on this: more predictors, train/test splits, and scikit-learn's \`LogisticRegression\` for prediction (statsmodels is better for inference: p-values and CIs).
+
+## Common mistakes
+
+- \`ttest_ind\` without \`equal_var=False\` (you silently ran the pooled test).
+- Passing a table of **percentages** to \`chi2_contingency\` (it needs counts), or forgetting Yates' correction on 2×2 tables when you compare to a z-test.
+- Not checking \`model.nobs\`: formulas drop NaN rows, so two models fit on "the same data" may use different rows (and then their R² and AIC aren't comparable).
+- Reading a dummy coefficient without naming the reference level.
+- Using \`np.random\` without a seed: your CI changes every run and nobody can reproduce it.
+- Running many tests and reporting only the significant one (the multiple-testing problem from the experiments module).
+
+> **Interview tip:** Interviewers for analyst and product data science roles often ask you to run a test live. Say the design first ("two independent groups, unequal variances → Welch"), run it, then report **effect size + CI + p-value** in plain words: "Commercial charges average $495 more, 95% CI −$250 to +$1,240, p = 0.19: no evidence of a difference." The p-value alone is never the answer.
+
+> **On the job:**
+> - **Healthcare:** chi-square and logistic models for readmissions and adverse events; Wilson CIs for quality rates with small denominators; robust-SE regressions for cost.
+> - **Finance:** paired tests on merchant or branch metrics period over period; bootstrap CIs for loss percentiles; logistic models for default and fraud.
+> - **Product:** \`proportions_ztest\` for conversion A/B tests, Welch tests (with capped revenue) for revenue per user, bootstrap for medians and ratio metrics.
+
+> **AI in practice:** Assistants write stats code that runs but answers the wrong question. Check: was \`equal_var=False\` set? Were paired data treated as independent? Was the chi-square given counts? Does \`model.nobs\` match your row count? Is the reference level what the write-up claims? Then rerun one number by hand (a group mean, a crosstab) as a cross-check.
+`,
+    resources: [
+      scipyStats,
+      smDocs,
+      yt('scipy stats ttest chi2_contingency statsmodels ols python tutorial', 'Hypothesis tests and regression in Python'),
+    ],
+    practice: [
+      {
+        id: 'py-19-p1', type: 'python', concept: 'welch-t-test',
+        prompt: 'Join `encounters` to `patients` for `insurance_type` and run a **Welch** two-sample t-test comparing `total_charge` for **Commercial** vs **Medicaid** encounters. Store the **two-sided p-value** (unrounded float) in `result`.',
+        starter: `import pandas as pd
+from scipy import stats
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+
+result = None  # your code here
+`,
+        solution: `import pandas as pd
+from scipy import stats
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+commercial = df.loc[df['insurance_type'] == 'Commercial', 'total_charge']
+medicaid = df.loc[df['insurance_type'] == 'Medicaid', 'total_charge']
+result = stats.ttest_ind(commercial, medicaid, equal_var=False).pvalue`,
+        hint: 'Filter two Series with `.loc[mask, \'total_charge\']`, then `stats.ttest_ind(a, b, equal_var=False).pvalue`.',
+        explanation: 'p ≈ 0.192 (t ≈ 1.30, df ≈ 1,332), the same as Excel\'s `T.TEST(..., 2, 3)` in the stats track. If you got ≈ 0.216 you ran the pooled test: `ttest_ind` defaults to `equal_var=True`.',
+      },
+      {
+        id: 'py-19-p2', type: 'python', concept: 'paired-t-test',
+        prompt: 'Paired test, finance: for each `merchant` (spending only: `category` ≠ `Deposit`, spend = `-amount`), total the spend in **2024** and in **2025** (year from `txn_date`). Run a **paired** t-test of 2025 vs 2024 (`stats.ttest_rel(spend_2025, spend_2024)`) and store the **t statistic** (unrounded) in `result`.',
+        starter: `import pandas as pd
+from scipy import stats
+
+tx = pd.read_csv('transactions.csv')
+
+result = None  # your code here
+`,
+        solution: `import pandas as pd
+from scipy import stats
+
+tx = pd.read_csv('transactions.csv')
+spend = tx[tx['category'] != 'Deposit'].assign(spend=lambda d: -d['amount'], year=lambda d: d['txn_date'].str[:4])
+wide = spend.pivot_table(index='merchant', columns='year', values='spend', aggfunc='sum')   # one row per merchant
+result = stats.ttest_rel(wide['2025'], wide['2024']).statistic`,
+        hint: 'Build one row per merchant with `pivot_table(index=\'merchant\', columns=\'year\', values=\'spend\', aggfunc=\'sum\')`, then pass the two year columns to `stats.ttest_rel`. The pivot aligns each merchant\'s two numbers.',
+        explanation: 't ≈ 0.02 (p ≈ 0.98, 20 merchants), matching the SQL version in stats-20: no year-over-year change. The pivot guarantees the pairing: each row is one merchant, so `ttest_rel` compares each merchant with itself. Merchants differ hugely in size, which a two-sample test would wrongly count as noise.',
+      },
+      {
+        id: 'py-19-p3', type: 'python', concept: 'chi-square',
+        prompt: 'Product: flag each user as `upgraded` (1 if they have any `upgrade` event, else 0). Test whether upgrading is independent of `acquisition_channel` with **`stats.chi2_contingency`** on a crosstab of counts. Store the **p-value** (unrounded) in `result`.',
+        starter: `import pandas as pd
+from scipy import stats
+
+users = pd.read_csv('users.csv')
+events = pd.read_csv('events.csv')
+
+result = None  # your code here
+`,
+        solution: `import pandas as pd
+from scipy import stats
+
+users = pd.read_csv('users.csv')
+events = pd.read_csv('events.csv')
+upgraders = events.loc[events['event_name'] == 'upgrade', 'user_id'].unique()
+users['upgraded'] = users['user_id'].isin(upgraders).astype(int)
+table = pd.crosstab(users['acquisition_channel'], users['upgraded'])
+result = stats.chi2_contingency(table).pvalue`,
+        hint: '`users[\'user_id\'].isin(upgraders)` flags upgraders. `pd.crosstab(users[\'acquisition_channel\'], users[\'upgraded\'])` gives a 5×2 table of counts.',
+        explanation: 'χ² ≈ 9.41, df = 4, p ≈ 0.052: borderline. Rates range from about 16% (Paid Search) to 26% (Referral), but with 5 channels and modest counts the evidence just misses 0.05. Report it as "suggestive, worth a targeted test", not as a finding or a non-finding.',
+      },
+      {
+        id: 'py-19-p4', type: 'python', concept: 'bootstrap',
+        prompt: 'Bootstrap a **95% percentile CI for the median `total_charge` of Inpatient encounters**. Use exactly: `rng = np.random.default_rng(42)`, then **10,000** resamples drawn with `rng.choice(x, size=(10_000, len(x)), replace=True)` where `x` is the NumPy array of inpatient charges, a median per resample, and `np.percentile(medians, [2.5, 97.5])`. Store `result = [low, high]` (unrounded floats).',
+        starter: `import numpy as np
+import pandas as pd
+
+enc = pd.read_csv('encounters.csv')
+x = enc.loc[enc['encounter_type'] == 'Inpatient', 'total_charge'].to_numpy()
+
+result = None  # your code here
+`,
+        solution: `import numpy as np
+import pandas as pd
+
+enc = pd.read_csv('encounters.csv')
+x = enc.loc[enc['encounter_type'] == 'Inpatient', 'total_charge'].to_numpy()
+rng = np.random.default_rng(42)
+samples = rng.choice(x, size=(10_000, len(x)), replace=True)
+medians = np.median(samples, axis=1)
+low, high = np.percentile(medians, [2.5, 97.5])
+result = [float(low), float(high)]`,
+        tolerance: 0.01,
+        hint: 'Each row of `samples` is one bootstrap sample, so `np.median(samples, axis=1)` gives 10,000 medians.',
+        explanation: 'About ($3,731.74, $8,065.34) around a median of $5,145.64. The interval is lopsided (−$1,414 / +$2,920), as the skewed data suggest. Same seed, same draws, same interval: that is why you always seed a bootstrap you will report.',
+      },
+      {
+        id: 'py-19-p5', type: 'python', concept: 'ols-dummies',
+        prompt: 'Fit `smf.ols(\'paid_amount ~ total_charge + C(insurance_type)\', data=df)` on encounters joined to patients (Commercial is the default reference). Store the **Self-pay coefficient** (unrounded float) in `result`.',
+        starter: `import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+result = None  # your code here
+`,
+        solution: `import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+model = smf.ols('paid_amount ~ total_charge + C(insurance_type)', data=df).fit()
+result = model.params['C(insurance_type)[T.Self-pay]']`,
+        hint: 'After `.fit()`, `model.params` is a Series. Print it to see the exact label of the Self-pay dummy: `C(insurance_type)[T.Self-pay]`.',
+        explanation: '≈ −2,554.34: for the same billed charge, a Self-pay encounter collects about $2,554 less than a Commercial one, on average (stats-26 ToolPak output). The model used 2,758 rows: statsmodels dropped pending claims and unknown insurance automatically, so check `model.nobs`.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'py-19-q1', type: 'mcq', concept: 'choose-test',
+        prompt: 'A clinic measures HbA1c for the **same 40 patients** before and after a coaching program, stored in two aligned columns `before` and `after`. Which call fits the design?',
+        choices: [
+          "stats.ttest_rel(df['after'], df['before'])",
+          "stats.ttest_ind(df['after'], df['before'], equal_var=False)",
+          "stats.ttest_1samp(df['after'], df['before'].mean())",
+          'stats.chi2_contingency(df[[\'before\', \'after\']])',
+        ],
+        answer: 0,
+        explanation: 'Two measurements on the same units → paired test on the per-patient differences. Welch would treat them as independent groups and keep the between-patient variation in the SE. Comparing to the before-mean as a fixed number ignores its uncertainty. Chi-square is for counts of categories.',
+      },
+      {
+        id: 'py-19-q2', type: 'python', concept: 'one-sample-t-test',
+        prompt: 'Finance: a budgeting app assumes the average **Dining** transaction is **$65**. Using all Dining transactions (spend = `-amount`), run `stats.ttest_1samp` against 65 and store the **two-sided p-value** (unrounded) in `result`.',
+        starter: `import pandas as pd
+from scipy import stats
+
+tx = pd.read_csv('transactions.csv')
+
+result = None  # your code here
+`,
+        solution: `import pandas as pd
+from scipy import stats
+
+tx = pd.read_csv('transactions.csv')
+dining = -tx.loc[tx['category'] == 'Dining', 'amount']
+result = stats.ttest_1samp(dining, popmean=65).pvalue`,
+        explanation: 'n = 696, mean ≈ $69.23, t ≈ 2.44, p ≈ 0.015, matching stats-20. But drop the 11 fraud transactions (`is_fraud == 0`) and p ≈ 0.66: the "finding" is driven by fraud. Run the test, then look at what drives it.',
+      },
+      {
+        id: 'py-19-q3', type: 'python', concept: 'proportions-ztest',
+        prompt: 'Product A/B test: treatment converted **1,310 of 10,000** users, control **1,200 of 10,000**. Use statsmodels `proportions_ztest` (two-sided, default pooled SE) and store the **p-value** (unrounded) in `result`.',
+        starter: `from statsmodels.stats.proportion import proportions_ztest
+
+result = None  # your code here
+`,
+        solution: `from statsmodels.stats.proportion import proportions_ztest
+
+z, p = proportions_ztest(count=[1310, 1200], nobs=[10000, 10000])
+result = p`,
+        explanation: 'z ≈ 2.35, p ≈ 0.019, the worked example from the experiments module. `proportions_ztest` returns a (z, p) tuple; pass counts and sample sizes as lists in the same order.',
+      },
+      {
+        id: 'py-19-q4', type: 'mcq', concept: 'proportions-ztest',
+        prompt: 'The stats track tested 62 readmissions in 364 stays against a 15% benchmark and got z ≈ 1.09. `proportions_ztest(62, 364, value=0.15)` returns z ≈ 1.03. Why?',
+        choices: [
+          'By default statsmodels builds the standard error from the sample proportion (0.170) instead of the null value (0.15); pass prop_var=0.15 to match the textbook test',
+          'statsmodels applies a continuity correction',
+          'statsmodels uses the t distribution with 363 degrees of freedom',
+          'One of the two calculations is simply wrong',
+        ],
+        answer: 0,
+        explanation: 'SE = √(p(1−p)/n) with p = 0.1703 gives 0.0197; with p₀ = 0.15 it gives 0.0187, hence 1.03 vs 1.09. Both are legitimate approximations, but say which one you used. There is no continuity correction or t distribution here.',
+      },
+      {
+        id: 'py-19-q5', type: 'mcq', concept: 'chi-square',
+        prompt: 'You run `stats.chi2_contingency` on a **2×2** crosstab (sex × readmitted) and a two-proportion z-test on the same counts. The p-values differ (0.77 vs 0.67). What explains it?',
+        choices: [
+          'chi2_contingency applies Yates\' continuity correction to 2×2 tables by default; with correction=False, χ² equals z² and the p-values match',
+          'The chi-square test is one-sided',
+          'The z-test needs percentages, not counts',
+          'chi2_contingency drops the smallest cell',
+        ],
+        answer: 0,
+        explanation: 'Yates\' correction makes the 2×2 test more conservative (larger p). Without it, χ² = 0.183 = (−0.428)² and both p ≈ 0.669. Tables larger than 2×2 are not corrected. The chi-square test of independence is inherently non-directional, and both tests take counts.',
+      },
+      {
+        id: 'py-19-q6', type: 'python', concept: 'ols-interaction',
+        prompt: 'Fit `paid_amount ~ total_charge * C(insurance_type)` on encounters joined to patients. Store the **slope of `total_charge` for Medicaid** in `result` (unrounded): the reference slope plus the Medicaid interaction coefficient.',
+        starter: `import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+
+result = None  # your code here
+`,
+        solution: `import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+df = enc.merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+b = smf.ols('paid_amount ~ total_charge * C(insurance_type)', data=df).fit().params
+result = b['total_charge'] + b['total_charge:C(insurance_type)[T.Medicaid]']`,
+        explanation: '0.818 − 0.242 ≈ 0.576: Medicaid pays about 58 cents per billed dollar vs 82 for Commercial. A model with all interactions gives the same slope as fitting Medicaid alone (`smf.ols(\'paid_amount ~ total_charge\', data=df[df.insurance_type == \'Medicaid\'])`), a handy cross-check.',
+      },
+      {
+        id: 'py-19-q7', type: 'mcq', concept: 'regression-summary',
+        prompt: 'In `model.summary()` for `paid_amount ~ total_charge + C(insurance_type)`, the row `C(insurance_type)[T.Medicare]` shows coef −569.67, P>|t| 0.000, [0.025 0.975] = −689.11, −450.23. Which reading is correct?',
+        choices: [
+          'For the same total charge, Medicare encounters collect about $570 less than Commercial (the reference), on average; the 95% CI is roughly $450 to $689 less and excludes 0',
+          'Medicare patients pay $570 less than all other patients combined',
+          'Medicare charges are $570 lower than Commercial charges',
+          'There is a 0% chance that the Medicare effect is zero',
+        ],
+        answer: 0,
+        explanation: 'A dummy coefficient compares that level to the reference, holding the other x\'s (total_charge) fixed, and the outcome is paid_amount, not charges. A p-value is not the probability that H₀ is true; "0.000" just means p < 0.0005.',
+      },
+      {
+        id: 'py-19-q8', type: 'python', concept: 'logistic-regression',
+        prompt: 'For **Inpatient** encounters joined to patients, fit `smf.logit(\'readmitted_30d ~ C(insurance_type)\', data=inp).fit(disp=0)`. Store the **odds ratio for Medicaid vs Commercial** (`np.exp` of the coefficient, unrounded) in `result`.',
+        starter: `import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+
+result = None  # your code here
+`,
+        solution: `import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+
+enc = pd.read_csv('encounters.csv')
+pat = pd.read_csv('patients.csv')
+inp = enc[enc['encounter_type'] == 'Inpatient'].merge(pat[['patient_id', 'insurance_type']], on='patient_id')
+logit = smf.logit('readmitted_30d ~ C(insurance_type)', data=inp).fit(disp=0)
+result = np.exp(logit.params['C(insurance_type)[T.Medicaid]'])`,
+        tolerance: 0.0001,
+        explanation: '≈ 1.54, which equals the crosstab odds ratio (17/64) ÷ (21/122). Its p ≈ 0.23 and 95% CI ≈ 0.76–3.13 include 1 (no difference), in line with the chi-square p ≈ 0.675. An odds ratio of 1.54 is not "54% more likely": the readmission rates are 21.0% vs 14.7%, a risk ratio of 1.43.',
+      },
+    ],
+    takeaways: [
+      'scipy.stats: ttest_ind(a, b, equal_var=False) for Welch, ttest_1samp for a benchmark, ttest_rel for paired data; results expose .statistic, .pvalue, .df and .confidence_interval().',
+      'chi2_contingency needs a crosstab of counts (Yates-corrected on 2×2 tables); statsmodels proportions_ztest and proportion_confint (prefer Wilson) handle rates and A/B tests.',
+      'Bootstrap with rng = np.random.default_rng(seed): resample the units, compute the statistic per sample, take the 2.5th and 97.5th percentiles.',
+      'smf.ols / smf.logit formulas build dummies (C(), Treatment(reference)) and interactions (a * b); check model.nobs, name the reference level, consider cov_type="HC3", and exponentiate logit coefficients to get odds ratios.',
+    ],
+    tips: [
+      'Report every test as effect size + 95% CI + p-value in one plain sentence, and keep the code cell that produced it right next to it.',
+      'Before trusting a library result, reproduce one number another way: a group mean with groupby, an odds ratio from a crosstab, a slope from a subset regression.',
+    ],
+    reflection: 'Pick one test from this lesson (Welch, chi-square or the A/B z-test). Explain which scipy/statsmodels call you would use, which default could silently change the answer, and how you would report the result to a non-technical manager.',
   },
 ];

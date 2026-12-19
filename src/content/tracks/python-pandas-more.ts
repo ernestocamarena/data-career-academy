@@ -127,7 +127,7 @@ users = pd.read_csv('users.csv')
 pd.crosstab(users['device'], users['current_plan'], normalize='index').round(3)
 \`\`\`
 
-Each row sums to 1, so the **Pro** and **Team** columns are paid-plan rates by device. Choosing the normalization **is** choosing the denominator, the same decision you made for rates in the stats track.
+Each row sums to 1, so the **Pro** and **Team** columns are the share of each device's users whose \`current_plan\` is paid. (Careful: 64 canceled users still show a paid \`current_plan\` in this data, so this is not the same as "currently paying". Always check what a status column really means.) Choosing the normalization **is** choosing the denominator, the same decision you made for rates in the stats track.
 
 ## melt: wide → long
 
@@ -344,7 +344,7 @@ print(claims.dtypes)
 claims
 \`\`\`
 
-Everything is text (\`str\`, the pandas 3 default string dtype; pandas 2.x shows \`object\`). Before any analysis: **profile, fix types, standardize text, handle missing, dedupe, validate**.
+Everything except \`claim_id\` is text (\`str\`, the pandas 3 default string dtype; pandas 2.x shows \`object\`), including the amounts and the ZIP codes. Before any analysis: **profile, fix types, standardize text, handle missing, dedupe, validate**.
 
 ## Missing values
 
@@ -357,7 +357,8 @@ enc[enc['paid_amount'].isna()].head(3)       # look at the rows, not only the co
 \`\`\`
 
 - \`isna()\` / \`notna()\` give True/False masks. \`.sum()\` counts, \`.mean()\` gives the share (the 0/1 trick from stats).
-- \`read_csv\` turns empty cells into NaN. It does **not** turn \`'n/a'\`, \`'-'\` or \`''\` inside a DataFrame you build yourself into NaN: an empty string is a real value. Use \`pd.read_csv(..., na_values=['n/a', '-'])\` or \`.replace({'': None})\`.
+- \`read_csv\` turns empty cells and common markers (\`NA\`, \`N/A\`, \`n/a\`, \`null\`, \`NaN\`) into NaN by default, but not \`'-'\`, \`'none'\` or \`'unknown'\`: add those with \`pd.read_csv(..., na_values=['-', 'unknown'])\`.
+- Data you build yourself or get from elsewhere (an API, a DataFrame you created) gets no conversion at all: \`''\` and \`'n/a'\` are real strings until you replace them, e.g. \`.replace({'': None, 'n/a': None})\`.
 - In SQL, NaN is NULL: \`isna()\` ↔ \`IS NULL\`, and \`sum\`/\`mean\` skip NaN just like \`SUM\`/\`AVG\` skip NULL.
 
 ### dropna vs fillna: which is honest?
@@ -408,7 +409,7 @@ print(num.tolist())
 print('could not parse:', amount[num.isna()].tolist())    # always look at what failed
 \`\`\`
 
-- \`astype('int64')\`, \`astype(float)\`, \`astype(str)\` convert when **every** value is convertible; otherwise they raise. That's good when you expect clean data.
+- \`astype('int64')\` and \`astype(float)\` convert when **every** value is convertible; otherwise they raise. That's good when you expect clean data. (\`astype(str)\` never fails: anything can become text.)
 - \`pd.to_numeric(s, errors='coerce')\` turns anything unparseable into NaN. Powerful and dangerous: **count and inspect** what became NaN, or you've silently dropped data.
 - IDs and ZIP codes are labels: keep them as strings (\`dtype={'zip': str}\` in \`read_csv\`), or Boston's 02115 becomes 2115.
 - **Nullable integers:** an int column with a NaN becomes float (\`credit_score\` reads as 727.0). \`astype('Int64')\` (capital I) keeps integers with \`<NA>\`.
@@ -461,7 +462,7 @@ Cleaning code should **fail loudly** when its assumptions break. \`assert condit
 
 \`\`\`python
 assert df['claim_id'].is_unique, 'claim_id should be unique after dedup'
-assert df['amount'].ge(0).all(), 'negative claim amounts'                # NaN-safe: NaN >= 0 is False, so check NaN separately
+assert df['amount'].dropna().ge(0).all(), 'negative claim amounts'       # NaN >= 0 is False, so drop NaN first if NaN is allowed
 assert df['status'].isin(['paid', 'pending', 'denied']).all(), 'unexpected status value'
 assert len(df) == n_before - n_dupes, 'row count changed unexpectedly'
 \`\`\`
@@ -590,10 +591,10 @@ Notice the result still has NaN amounts for the pending claims and a missing pat
       },
       {
         id: 'py-13-q4', type: 'python', concept: 'drop-duplicates',
-        prompt: "Latest event per user: sort `events` by `user_id`, `event_time` and `event_id` (all ascending), then keep **one row per user**, the **last** one. `result` = a DataFrame with columns `user_id`, `event_name`, `event_time` (one row per user).",
+        prompt: "Latest event per user: sort `events` by `user_id`, `event_time` and `event_id` (all ascending), then keep **one row per user**, the **last** one. `result` = a DataFrame with columns `user_id`, `event_name`, `event_time` (one row per user) and a fresh 0…n−1 index (end with `.reset_index(drop=True)`: the checker counts a leftover row-label index as an extra column).",
         starter: "import pandas as pd\nevents = pd.read_csv('events.csv')\n\nresult = None  # your code here\nresult",
-        solution: "import pandas as pd\nevents = pd.read_csv('events.csv')\nlast = events.sort_values(['user_id', 'event_time', 'event_id']).drop_duplicates(subset='user_id', keep='last')\nresult = last[['user_id', 'event_name', 'event_time']]\nresult",
-        explanation: "```python\nlast = events.sort_values(['user_id', 'event_time', 'event_id']).drop_duplicates(subset='user_id', keep='last')\nresult = last[['user_id', 'event_name', 'event_time']]\n```\n`event_id` breaks ties when two events share a timestamp, so the answer is deterministic. The ISO text timestamps sort correctly as strings. SQL: `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_time DESC, event_id DESC) = 1`.",
+        solution: "import pandas as pd\nevents = pd.read_csv('events.csv')\nlast = events.sort_values(['user_id', 'event_time', 'event_id']).drop_duplicates(subset='user_id', keep='last')\nresult = last[['user_id', 'event_name', 'event_time']].reset_index(drop=True)\nresult",
+        explanation: "```python\nlast = events.sort_values(['user_id', 'event_time', 'event_id']).drop_duplicates(subset='user_id', keep='last')\nresult = last[['user_id', 'event_name', 'event_time']].reset_index(drop=True)\n```\n`event_id` breaks ties when two events share a timestamp, so the answer is deterministic. The ISO text timestamps sort correctly as strings. SQL: `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_time DESC, event_id DESC) = 1`.",
       },
       {
         id: 'py-13-q5', type: 'multi', concept: 'validation',
@@ -1081,7 +1082,7 @@ summary = per_cust.groupby('segment')['spend'].describe()[['count', '25%', '50%'
 summary.round(0)
 \`\`\`
 
-SQL shrank 6,000 transactions to customer-months; pandas did the part SQL is clumsy at (percentiles by group with one call). In a real job the last step is often \`to_sql\` into a reporting table or a chart.
+SQL shrank about 2,500 card transactions from 2025 to one row per customer per month; pandas did the part SQL is clumsy at (percentiles by group with one call). In a real job the last step is often \`to_sql\` into a reporting table or a chart.
 
 ## Common mistakes
 
@@ -1134,7 +1135,7 @@ SQL shrank 6,000 transactions to customer-months; pandas did the part SQL is clu
         starter: "import sqlite3\nimport pandas as pd\ncon = sqlite3.connect('academy.db')\n\nresult = None  # your code here\ncon.close()\nresult",
         solution: "import sqlite3\nimport pandas as pd\ncon = sqlite3.connect('academy.db')\nper_user = pd.read_sql_query(\"\"\"\n    SELECT u.user_id, u.device, COUNT(e.event_id) AS sessions\n    FROM users u\n    LEFT JOIN events e ON e.user_id = u.user_id AND e.event_name = 'session_start'\n    GROUP BY u.user_id, u.device\n\"\"\", con)\ncon.close()\nresult = per_user.groupby('device')['sessions'].agg(['mean', 'median'])\nresult",
         hint: "Putting `e.event_name = 'session_start'` in the WHERE clause would turn the LEFT JOIN into an inner join and drop zero-session users.",
-        explanation: "```python\nper_user = pd.read_sql_query(\"\"\"\n    SELECT u.user_id, u.device, COUNT(e.event_id) AS sessions\n    FROM users u\n    LEFT JOIN events e ON e.user_id = u.user_id AND e.event_name = 'session_start'\n    GROUP BY u.user_id, u.device\n\"\"\", con)\nresult = per_user.groupby('device')['sessions'].agg(['mean', 'median'])\n```\nSQL does the heavy join and count (20,000 events → 1,500 rows); pandas adds the median, which SQLite has no built-in function for. Including zero-session users pulls the means down a lot: they're real, unengaged users, and an inner join would hide them.",
+        explanation: "```python\nper_user = pd.read_sql_query(\"\"\"\n    SELECT u.user_id, u.device, COUNT(e.event_id) AS sessions\n    FROM users u\n    LEFT JOIN events e ON e.user_id = u.user_id AND e.event_name = 'session_start'\n    GROUP BY u.user_id, u.device\n\"\"\", con)\nresult = per_user.groupby('device')['sessions'].agg(['mean', 'median'])\n```\nSQL does the heavy join and count (about 20,000 events → 1,500 rows); pandas adds the median, which SQLite has no built-in function for (Postgres, Snowflake and BigQuery have percentile functions). 388 users never started a session, and including them pulls the medians from 6–8 down to 3. They're real, unengaged users; an inner join (or the filter in WHERE) would hide them.",
       },
       {
         id: 'py-15-p5', type: 'python', concept: 'to-sql',
@@ -1229,5 +1230,391 @@ SQL shrank 6,000 transactions to customer-months; pandas did the part SQL is clu
       'Store connection strings and passwords in environment variables, never in a notebook you might share or commit.',
     ],
     reflection: 'Explain SQL injection to a non-technical manager using a "search patients by insurance" example, and how parameters prevent it.',
+  },
+  // ------------------------------------------------------------------
+  {
+    id: 'py-16',
+    title: 'pandas interview practice: SQL classics in pandas',
+    minutes: 75,
+    timedMinutes: 35,
+    objectives: [
+      'Translate the classic SQL interview patterns (window functions, HAVING, CASE WHEN ratios) into pandas',
+      'Solve top-N per group, second highest, running totals and first-event-per-entity with deterministic tie-breaking',
+      'Detect duplicates, compute MoM growth and retention, and find consecutive-day streaks (gaps and islands)',
+      'Present a result as a pivot table and state the grain, the denominator and the edge cases out loud',
+    ],
+    body: `
+## What a pandas screen looks like
+
+Analyst and product data science screens often say "you can use SQL or pandas", or hand you a DataFrame in CoderPad and ask a question you've already solved in SQL. The patterns are the **same ten or so** you met in the SQL track (lessons on window functions, retention and deduplication). This lesson translates each one, then the quiz is **timed (35 minutes)** like a real screen.
+
+The routine is the same as for SQL: **clarify** (grain, ties, NULLs, "should zeros appear?"), **say the SQL** in one sentence, **translate** step by step, **check** row counts and one value by hand.
+
+## The SQL → pandas dictionary
+
+| SQL | pandas |
+|---|---|
+| \`WHERE cond\` | \`df[mask]\` |
+| \`GROUP BY g\` + aggregates | \`df.groupby('g').agg(name=('col', 'func'))\` |
+| \`HAVING COUNT(*) > 1\` | aggregate, then filter the result: \`s[s > 1]\` |
+| \`COUNT(DISTINCT x)\` | \`nunique()\` |
+| \`AVG(CASE WHEN cond THEN 1.0 ELSE 0 END)\` | \`(cond).mean()\` |
+| \`ROW_NUMBER() OVER (PARTITION BY g ORDER BY x)\` | \`sort_values([g, x])\` then \`groupby(g).cumcount() + 1\` |
+| \`RANK()\` / \`DENSE_RANK()\` | \`groupby(g)['x'].rank(method='min' / 'dense', ascending=False)\` |
+| \`SUM(x) OVER (PARTITION BY g ORDER BY t)\` | \`sort_values([g, t])\` then \`groupby(g)['x'].cumsum()\` |
+| \`LAG(x)\` / \`LEAD(x)\` | \`groupby(g)['x'].shift(1)\` / \`shift(-1)\` |
+| \`JOIN\` / \`LEFT JOIN\` | \`merge(..., how='inner' / 'left')\` |
+
+Two habits make pandas answers **deterministic**, which matters both in interviews and in this app's checker: sort by a full tie-breaker (e.g. date **and** id), and reset a leftover row-label index with \`.reset_index(drop=True)\` after filtering or sorting when the answer is a plain table.
+
+## 1. Top-N per group (and ties)
+
+"Top 2 providers by total charges in each specialty." Sort so the best rows come first **within** each group, then take the first N rows of each group:
+
+\`\`\`pyrun
+import pandas as pd
+enc = pd.read_csv('encounters.csv')
+prov = pd.read_csv('providers.csv')
+by_prov = (enc.groupby('provider_id', as_index=False)['total_charge'].sum()
+              .merge(prov[['provider_id', 'provider_name', 'specialty']], on='provider_id'))
+top2 = (by_prov.sort_values(['specialty', 'total_charge'], ascending=[True, False])
+               .groupby('specialty')
+               .head(2))                       # first 2 rows of each group, in sorted order
+print(top2.head(4).to_string(index=False))
+
+# With ties: top 3 diagnoses by encounter count per type, ties included (DENSE_RANK)
+counts = enc.groupby(['encounter_type', 'diagnosis']).size().reset_index(name='n')
+counts['rnk'] = counts.groupby('encounter_type')['n'].rank(method='dense', ascending=False)
+counts[counts['rnk'] <= 3].sort_values(['encounter_type', 'rnk']).reset_index(drop=True).head(8)
+\`\`\`
+
+\`\`\`sql
+WITH ranked AS (
+  SELECT encounter_type, diagnosis, COUNT(*) AS n,
+         DENSE_RANK() OVER (PARTITION BY encounter_type ORDER BY COUNT(*) DESC) AS rnk
+  FROM encounters GROUP BY encounter_type, diagnosis
+)
+SELECT * FROM ranked WHERE rnk <= 3;
+\`\`\`
+
+- \`head(n)\` is \`ROW_NUMBER() <= n\`: exactly n rows per group, ties broken by the sort order (so sort by a tie-breaker too).
+- \`rank(method='dense')\` is \`DENSE_RANK\`, \`method='min'\` is \`RANK\`, \`method='first'\` is \`ROW_NUMBER\`. Emergency has two diagnoses tied at 57, so "top 3" returns 4 rows. **Ask which the interviewer wants.**
+- \`nlargest(n, 'col')\` works on a whole DataFrame; per group, the sort + \`head\` pattern is clearer.
+
+## 2. Second highest (Nth highest)
+
+The classic: "the second-highest distinct value, or NULL if there isn't one". Two edge cases are the whole point: **duplicates of the maximum** and **fewer than two distinct values**.
+
+\`\`\`pyrun
+import pandas as pd
+
+def second_highest(s):
+    """Second-highest DISTINCT value, or None if there isn't one (like SQL returning NULL)."""
+    top = s.dropna().drop_duplicates().nlargest(2)
+    return top.iloc[1] if len(top) == 2 else None
+
+print(second_highest(pd.Series([300, 200, 200, 100])))   # 200, not 300
+print(second_highest(pd.Series([300, 300])))             # None: only one distinct value
+enc = pd.read_csv('encounters.csv')
+second_highest(enc.loc[enc['encounter_type'] == 'Inpatient', 'total_charge'])
+\`\`\`
+
+\`\`\`sql
+SELECT MAX(total_charge) FROM encounters
+WHERE encounter_type = 'Inpatient'
+  AND total_charge < (SELECT MAX(total_charge) FROM encounters WHERE encounter_type = 'Inpatient');
+\`\`\`
+
+\`sort_values(ascending=False).iloc[1]\` is the common wrong answer: it returns the max again when the max is duplicated, and crashes on a one-row Series. Per group, use \`rank(method='dense', ascending=False) == 2\`.
+
+## 3. Running totals and 4. MoM growth
+
+A running total is a cumulative sum **in a defined order**, restarting per group. MoM growth is "aggregate to one row per month, then compare with the previous row":
+
+\`\`\`pyrun
+import pandas as pd
+txn = pd.read_csv('transactions.csv')
+txn = txn.sort_values(['account_id', 'txn_date', 'txn_id'])          # the window's ORDER BY
+txn['running_total'] = txn.groupby('account_id')['amount'].cumsum()   # restarts per account
+print(txn.loc[txn['account_id'] == 1, ['txn_date', 'amount', 'running_total']].head(4).to_string(index=False))
+
+spend = txn[txn['category'] != 'Deposit']
+monthly = (-spend['amount']).groupby(spend['txn_date'].str[:7]).sum()   # one row per month, sorted
+pd.DataFrame({'spend': monthly, 'mom_growth': monthly.pct_change()}).head(4).round(3)
+\`\`\`
+
+\`\`\`sql
+SELECT txn_id, SUM(amount) OVER (PARTITION BY account_id ORDER BY txn_date, txn_id) AS running_total
+FROM transactions;
+
+WITH m AS (SELECT substr(txn_date, 1, 7) AS month, SUM(-amount) AS spend
+           FROM transactions WHERE category <> 'Deposit' GROUP BY month)
+SELECT month, spend, spend / LAG(spend) OVER (ORDER BY month) - 1 AS mom_growth FROM m;
+\`\`\`
+
+- Without the \`txn_id\` tie-breaker, two transactions on the same day could come in either order and the intermediate running totals would differ between runs.
+- \`groupby(...).sum()\` sorts the month keys, so \`pct_change()\` compares each month with the previous one. If a month could be missing entirely, use \`resample('MS')\` (lesson on dates) so the gap becomes a 0 row instead of a silent jump.
+
+## 5. Retention
+
+You built a cohort table in the dates lesson. Interview versions are usually one number per segment, such as **day-7 retention**: the share of **all** users who came back within 7 days of signing up.
+
+\`\`\`python
+s = events[events['event_name'] == 'session_start'].merge(users[['user_id', 'signup_date']], on='user_id')
+s['days_after'] = (s['event_time'].dt.normalize() - s['signup_date']).dt.days
+retained = s.loc[s['days_after'].between(1, 7), 'user_id'].unique()
+users['retained_d7'] = users['user_id'].isin(retained)          # flag on users: honest denominator
+users.groupby('device')['retained_d7'].mean()
+\`\`\`
+
+\`\`\`sql
+SELECT u.device,
+       AVG(CASE WHEN EXISTS (SELECT 1 FROM events e
+                             WHERE e.user_id = u.user_id AND e.event_name = 'session_start'
+                               AND julianday(date(e.event_time)) - julianday(u.signup_date) BETWEEN 1 AND 7)
+           THEN 1.0 ELSE 0 END) AS d7_retention
+FROM users u GROUP BY u.device;
+\`\`\`
+
+The classic bug is computing the rate over users who **had** sessions (merge, then mean), which drops never-active users from the denominator. Putting the flag on \`users\` is the pandas version of \`users LEFT JOIN …\`.
+
+## 6. First purchase per customer and 7. duplicate detection
+
+"First event per entity" is \`ROW_NUMBER() … = 1\`: sort by entity, time **and a tie-breaker**, then keep the first row per entity. Duplicate detection is \`GROUP BY key HAVING COUNT(*) > 1\`:
+
+\`\`\`pyrun
+import pandas as pd
+txn = pd.read_csv('transactions.csv')
+acc = pd.read_csv('accounts.csv')
+spend = txn[txn['category'] != 'Deposit'].merge(acc[['account_id', 'customer_id']], on='account_id')
+first = (spend.sort_values(['customer_id', 'txn_date', 'txn_id'])
+              .drop_duplicates('customer_id', keep='first'))
+print(len(first), 'customers; first-purchase categories:', first['category'].value_counts().head(3).to_dict())
+
+events = pd.read_csv('events.csv')
+copies = events.groupby(['user_id', 'event_name', 'event_time']).size()
+copies[copies > 1]                                 # HAVING COUNT(*) > 1
+\`\`\`
+
+\`\`\`sql
+WITH ranked AS (
+  SELECT a.customer_id, t.txn_date, t.category,
+         ROW_NUMBER() OVER (PARTITION BY a.customer_id ORDER BY t.txn_date, t.txn_id) AS rn
+  FROM transactions t JOIN accounts a ON a.account_id = t.account_id
+  WHERE t.category <> 'Deposit'
+)
+SELECT customer_id, txn_date, category FROM ranked WHERE rn = 1;
+
+SELECT user_id, event_name, event_time, COUNT(*) AS n_copies
+FROM events GROUP BY user_id, event_name, event_time HAVING COUNT(*) > 1;
+\`\`\`
+
+- Four customers made two purchases on their first day, so the \`txn_id\` tie-breaker decides the answer. Without it, "first category" is not well defined: say so.
+- \`groupby('customer_id')['txn_date'].min()\` gives the first **date** only; you need the whole row (category, amount), hence sort + \`drop_duplicates\` (or \`loc[...idxmin()]\` on an already sorted frame).
+- To **look** at duplicates use \`df[df.duplicated(key, keep=False)]\`; to count extra copies, \`df.duplicated(key).sum()\` (lesson on cleaning).
+
+## 8. Consecutive-day streaks (gaps and islands)
+
+"Longest streak of consecutive active days per user" is the hardest common pattern. The trick: within a run of consecutive days, a new streak starts exactly where the gap to the previous active day is **not** 1 day. Mark those starts, and a running count of starts numbers the streaks:
+
+\`\`\`pyrun
+import pandas as pd
+events = pd.read_csv('events.csv', parse_dates=['event_time'])
+s = events[events['event_name'] == 'session_start'].copy()
+s['day'] = s['event_time'].dt.normalize()
+days = s[['user_id', 'day']].drop_duplicates().sort_values(['user_id', 'day'])   # one row per user-day
+
+new_streak = days.groupby('user_id')['day'].diff() != pd.Timedelta(days=1)       # first row: NaT -> True
+days['streak_id'] = new_streak.cumsum()                                          # numbers the islands
+longest = days.groupby(['user_id', 'streak_id']).size().groupby('user_id').max()
+longest.value_counts().sort_index()          # how many users have a best streak of 1, 2, 3... days
+\`\`\`
+
+\`\`\`sql
+WITH d AS (SELECT DISTINCT user_id, date(event_time) AS day FROM events WHERE event_name = 'session_start'),
+     g AS (SELECT user_id, day,
+                  julianday(day) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS island
+           FROM d)
+SELECT user_id, MAX(n) AS longest_streak
+FROM (SELECT user_id, island, COUNT(*) AS n FROM g GROUP BY user_id, island)
+GROUP BY user_id;
+\`\`\`
+
+The SQL uses the other classic trick: **date minus row number** is constant within a streak. The pandas equivalent is \`days['day'] - pd.to_timedelta(days.groupby('user_id').cumcount(), unit='D')\`. Either way, **dedupe to one row per user-day first**: two sessions on the same day would otherwise break the streak (gap 0) or be counted twice.
+
+## 9. Ratio of conditional counts and 10. pivoting a result
+
+"Inpatient stays per outpatient visit, by specialty" is two conditional counts divided. Make 0/1 (True/False) columns, sum them per group, then divide. And when the interviewer says "now show it with one column per type", pivot the result:
+
+\`\`\`pyrun
+import pandas as pd
+enc = pd.read_csv('encounters.csv')
+prov = pd.read_csv('providers.csv')
+e = enc.merge(prov[['provider_id', 'specialty']], on='provider_id')
+e['is_inpatient'] = e['encounter_type'] == 'Inpatient'
+e['is_outpatient'] = e['encounter_type'] == 'Outpatient'
+c = e.groupby('specialty')[['is_inpatient', 'is_outpatient']].sum()      # conditional counts
+c['inpatient_per_outpatient'] = c['is_inpatient'] / c['is_outpatient']
+print(c.round(3).head(3))
+
+# Pivot a result: encounters per specialty x type, the way a report wants it
+e.pivot_table(index='specialty', columns='encounter_type', values='encounter_id', aggfunc='count').head(4)
+\`\`\`
+
+\`\`\`sql
+SELECT p.specialty,
+       SUM(CASE WHEN e.encounter_type = 'Inpatient'  THEN 1 ELSE 0 END) * 1.0
+     / SUM(CASE WHEN e.encounter_type = 'Outpatient' THEN 1 ELSE 0 END) AS inpatient_per_outpatient
+FROM encounters e JOIN providers p ON p.provider_id = e.provider_id
+GROUP BY p.specialty;
+\`\`\`
+
+- A **ratio of two counts** (inpatient ÷ outpatient) is not a **share** (inpatient ÷ all encounters, which is \`e['encounter_type'].eq('Inpatient').mean()\`). Say which one you're computing.
+- In SQL you write \`* 1.0\` to avoid integer division; pandas \`/\` is always true division. A zero denominator gives \`inf\` in pandas (an error or NULL in SQL): check for it.
+- Pivot **last**, after the numbers are right, with \`pivot_table\` (aggregates) or \`unstack\` (already one row per pair).
+
+## Common mistakes
+
+- \`head(n)\` after sorting the **wrong direction** (bottom N), or without a tie-breaker.
+- "Second highest" with \`iloc[1]\` on a sorted column that contains duplicates.
+- \`cumsum\` or \`pct_change\` on unsorted rows, or on raw rows instead of one row per period.
+- Retention or conversion rates whose denominator only contains active users.
+- Streaks computed before deduping to one row per user-day.
+- \`groupby(...).max()\` on a whole DataFrame to "get the top row": it takes the max of **each column separately**, mixing values from different rows.
+
+> **Interview tip:** Before you type, say the grain and the SQL in one sentence: "One row per specialty and provider; that's a DENSE_RANK partitioned by specialty, and I'll keep rank ≤ 2." Then name the edge cases you're handling (ties, NULLs, a group with fewer than N rows). Interviewers score the reasoning as much as the code.
+
+> **On the job:** These patterns are the daily work: top providers per specialty for a network review (healthcare), first card transaction and running balances (finance), streaks, day-7 retention and MAU growth (product). Write each as a small, named step so a reviewer can check the intermediate tables.
+
+> **AI in practice:** Assistants often reach for \`groupby(...).apply(lambda g: ...)\` for these. In pandas 3, \`apply\` no longer passes the grouping columns into \`g\` (\`include_groups=True\` now raises), so older code that reads \`g['specialty']\` inside the lambda fails with a KeyError. The vectorized patterns above (\`rank\`, \`cumsum\`, \`shift\`, \`head\`) are faster and easier to check: test any generated answer on a tiny DataFrame with a tie and a duplicate.
+`,
+    resources: [
+      { title: 'pandas docs: Comparison with SQL', url: 'https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_sql.html', kind: 'docs', note: 'SELECT, WHERE, GROUP BY, JOIN and top-N written both ways' },
+      yt('pandas interview questions data analyst window functions rank cumsum', 'pandas interview questions (window-function patterns)'),
+      kagglePandas,
+    ],
+    practice: [
+      {
+        id: 'py-16-p1', type: 'python', concept: 'top-n-per-group',
+        prompt: "**Top 2 providers per specialty** by total charges. Sum `total_charge` per provider, attach `provider_name` and `specialty` from `providers`, and keep the 2 providers with the highest totals in each specialty. `result` = a DataFrame with exactly the columns `specialty`, `provider_name`, `total_charges` (16 rows, any row order, default 0…n−1 index: finish with `.reset_index(drop=True)`).",
+        starter: "import pandas as pd\nenc = pd.read_csv('encounters.csv')\nprov = pd.read_csv('providers.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nenc = pd.read_csv('encounters.csv')\nprov = pd.read_csv('providers.csv')\nby_prov = (enc.groupby('provider_id', as_index=False)\n              .agg(total_charges=('total_charge', 'sum'))\n              .merge(prov[['provider_id', 'provider_name', 'specialty']], on='provider_id'))\ntop2 = (by_prov.sort_values(['specialty', 'total_charges'], ascending=[True, False])\n               .groupby('specialty')\n               .head(2))\nresult = top2[['specialty', 'provider_name', 'total_charges']].reset_index(drop=True)\nresult",
+        hint: "Aggregate per provider first, merge the names, then `sort_values(['specialty', 'total_charges'], ascending=[True, False]).groupby('specialty').head(2)`.",
+        explanation: "```python\nby_prov = (enc.groupby('provider_id', as_index=False)\n              .agg(total_charges=('total_charge', 'sum'))\n              .merge(prov[['provider_id', 'provider_name', 'specialty']], on='provider_id'))\ntop2 = (by_prov.sort_values(['specialty', 'total_charges'], ascending=[True, False])\n               .groupby('specialty')\n               .head(2))\nresult = top2[['specialty', 'provider_name', 'total_charges']].reset_index(drop=True)\n```\nAggregate to the grain you rank at (one row per provider) **before** ranking. The alternative with an explicit rank: `by_prov['rn'] = by_prov.groupby('specialty')['total_charges'].rank(method='first', ascending=False)` and keep `rn <= 2`.\n\nSQL: `ROW_NUMBER() OVER (PARTITION BY specialty ORDER BY SUM(total_charge) DESC) AS rn` in a CTE, then `WHERE rn <= 2`.",
+      },
+      {
+        id: 'py-16-p2', type: 'python', concept: 'nth-highest', resultVar: '',
+        prompt: "Write `second_highest(s)`: given a numeric Series, return the **second-highest distinct** value, ignoring NaN. Return `None` if there are fewer than two distinct values (like SQL returning NULL).\n\n```python\nsecond_highest(pd.Series([300, 200, 200, 100]))  # 200\nsecond_highest(pd.Series([300, 300, 100]))       # 100 (not 300)\nsecond_highest(pd.Series([300, 300]))            # None\n```\nThe check also runs it on the Inpatient `total_charge` values.",
+        starter: "import pandas as pd\n\ndef second_highest(s):\n    return s.sort_values(ascending=False).iloc[1]\n",
+        solution: "import pandas as pd\n\ndef second_highest(s):\n    top = s.dropna().drop_duplicates().nlargest(2)\n    return top.iloc[1] if len(top) == 2 else None\n",
+        check: "import pandas as pd\nimport numpy as np\nassert second_highest(pd.Series([300, 200, 200, 100])) == 200, 'second_highest([300, 200, 200, 100]) should be 200'\nassert second_highest(pd.Series([300, 300, 100])) == 100, 'duplicates of the maximum count once: second_highest([300, 300, 100]) should be 100'\nassert second_highest(pd.Series([300, 300])) is None, 'only one distinct value: return None'\nassert second_highest(pd.Series([5.0])) is None, 'a single value: return None'\nassert second_highest(pd.Series([], dtype=float)) is None, 'an empty Series: return None'\nassert second_highest(pd.Series([np.nan, 4.0, 2.0, np.nan])) == 2.0, 'ignore NaN: second_highest([NaN, 4, 2, NaN]) should be 2'\n_enc = pd.read_csv('encounters.csv')\n_inp = _enc.loc[_enc['encounter_type'] == 'Inpatient', 'total_charge']\nassert abs(second_highest(_inp) - 60912.85) < 1e-6, 'second-highest Inpatient charge should be 60912.85'",
+        hint: "Remove NaN and duplicates first (`dropna()`, `drop_duplicates()`), then `nlargest(2)`. Check the length before taking the second item.",
+        explanation: "```python\ndef second_highest(s):\n    top = s.dropna().drop_duplicates().nlargest(2)\n    return top.iloc[1] if len(top) == 2 else None\n```\nThe starter fails twice: it returns the max again when the max is duplicated, and raises `IndexError` on a one-value Series. Per group (\"second-highest charge per encounter type\"), use `rank(method='dense', ascending=False) == 2`.\n\nSQL: `SELECT MAX(x) FROM t WHERE x < (SELECT MAX(x) FROM t)` (returns NULL when nothing qualifies), or `DENSE_RANK() … = 2`.",
+      },
+      {
+        id: 'py-16-p3', type: 'python', concept: 'running-total',
+        prompt: "**Running total per account.** For every transaction, compute the cumulative sum of `amount` within its `account_id`, in order of `txn_date` and then `txn_id` (the tie-breaker). `result` = a Series of running totals indexed by `txn_id` (6,000 values), or an equivalent DataFrame with columns `txn_id`, `running_total` and a default index.",
+        starter: "import pandas as pd\ntxn = pd.read_csv('transactions.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\ntxn = pd.read_csv('transactions.csv')\ntxn = txn.sort_values(['account_id', 'txn_date', 'txn_id'])\ntxn['running_total'] = txn.groupby('account_id')['amount'].cumsum()\nresult = txn.set_index('txn_id')['running_total']\nresult",
+        hint: "Sort by `['account_id', 'txn_date', 'txn_id']` first, then `groupby('account_id')['amount'].cumsum()`.",
+        explanation: "```python\ntxn = txn.sort_values(['account_id', 'txn_date', 'txn_id'])\ntxn['running_total'] = txn.groupby('account_id')['amount'].cumsum()\nresult = txn.set_index('txn_id')['running_total']\n```\nThe sort is the window's `ORDER BY`; `groupby('account_id')` is its `PARTITION BY`. Without `txn_id` in the sort, same-day transactions could be summed in either order.\n\nSQL: `SUM(amount) OVER (PARTITION BY account_id ORDER BY txn_date, txn_id)`. (In SQL, the default window frame with `ORDER BY` is `RANGE … CURRENT ROW`, which lumps ties together; including the unique `txn_id` in the ORDER BY avoids that.)",
+      },
+      {
+        id: 'py-16-p4', type: 'python', concept: 'duplicate-detection',
+        prompt: "**Find duplicate events.** In `events`, find every (`user_id`, `event_name`, `event_time`) combination that appears **more than once**, with the number of copies. `result` = a Series of copy counts indexed by those three columns (only the duplicated keys), or an equivalent 4-column DataFrame (`user_id`, `event_name`, `event_time`, `n_copies`) with a default index.",
+        starter: "import pandas as pd\nevents = pd.read_csv('events.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nevents = pd.read_csv('events.csv')\ncopies = events.groupby(['user_id', 'event_name', 'event_time']).size()\nresult = copies[copies > 1]\nresult",
+        hint: "`groupby(key).size()` counts rows per key; then keep the values greater than 1 (that's `HAVING`).",
+        explanation: "```python\ncopies = events.groupby(['user_id', 'event_name', 'event_time']).size()\nresult = copies[copies > 1]\n```\nFour keys, two copies each. `event_id` differs between the copies, so you must group on the business key, not on all columns.\n\nSQL: `SELECT user_id, event_name, event_time, COUNT(*) FROM events GROUP BY 1, 2, 3 HAVING COUNT(*) > 1`. Follow-up answers: `events.duplicated(key).sum()` counts the 4 extra rows; `events.drop_duplicates(key)` removes them.",
+      },
+      {
+        id: 'py-16-p5', type: 'python', concept: 'streaks',
+        prompt: "**Longest login streak.** Using `session_start` events, find each user's longest run of **consecutive calendar days** with at least one session. `result` = a Series indexed by `user_id` (only users with at least one session) holding the longest streak in days.",
+        starter: "import pandas as pd\nevents = pd.read_csv('events.csv', parse_dates=['event_time'])\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nevents = pd.read_csv('events.csv', parse_dates=['event_time'])\ns = events[events['event_name'] == 'session_start'].copy()\ns['day'] = s['event_time'].dt.normalize()\ndays = s[['user_id', 'day']].drop_duplicates().sort_values(['user_id', 'day'])\nnew_streak = days.groupby('user_id')['day'].diff() != pd.Timedelta(days=1)\ndays['streak_id'] = new_streak.cumsum()\nresult = days.groupby(['user_id', 'streak_id']).size().groupby('user_id').max()\nresult",
+        hint: "1) One row per user per day (`dt.normalize()` + `drop_duplicates`), sorted. 2) A new streak starts where `groupby('user_id')['day'].diff()` is not exactly `pd.Timedelta(days=1)`. 3) `cumsum()` of those starts numbers the streaks; count rows per streak, then take the max per user.",
+        explanation: "```python\ns = events[events['event_name'] == 'session_start'].copy()\ns['day'] = s['event_time'].dt.normalize()\ndays = s[['user_id', 'day']].drop_duplicates().sort_values(['user_id', 'day'])\nnew_streak = days.groupby('user_id')['day'].diff() != pd.Timedelta(days=1)\ndays['streak_id'] = new_streak.cumsum()\nresult = days.groupby(['user_id', 'streak_id']).size().groupby('user_id').max()\n```\nEach user's first day has a NaT diff, which is \"not 1 day\", so it starts a streak; the global `cumsum` therefore never merges two users. 1,112 users have sessions; the longest streak is 5 days (5 users).\n\nSQL (gaps and islands): `julianday(day) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day)` is constant within a streak; group by it, count, and take the max per user.",
+      },
+    ],
+    quiz: [
+      {
+        id: 'py-16-q1', type: 'mcq', concept: 'rank-methods',
+        prompt: "`s = pd.Series([300, 200, 200, 100])`. What does `s.rank(method='dense', ascending=False).tolist()` return?",
+        choices: [
+          '`[1.0, 2.0, 2.0, 3.0]`',
+          '`[1.0, 2.0, 2.0, 4.0]`',
+          '`[1.0, 2.0, 3.0, 4.0]`',
+          '`[1.0, 2.5, 2.5, 4.0]`',
+        ],
+        answer: 0,
+        explanation: "`'dense'` gives ties the same rank and leaves no gap (SQL `DENSE_RANK`). `[1, 2, 2, 4]` is `method='min'` (SQL `RANK`), `[1, 2, 3, 4]` is `method='first'` (`ROW_NUMBER`, ties by position) and `[1, 2.5, 2.5, 4]` is the default `'average'`. Ranks come back as floats.",
+      },
+      {
+        id: 'py-16-q2', type: 'python', concept: 'conditional-ratio',
+        prompt: "**Inpatient stays per outpatient visit, by specialty.** Join `encounters` to `providers` and, for each `specialty`, divide the number of `Inpatient` encounters by the number of `Outpatient` encounters. `result` = a Series indexed by `specialty` (8 values), unrounded.",
+        starter: "import pandas as pd\nenc = pd.read_csv('encounters.csv')\nprov = pd.read_csv('providers.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nenc = pd.read_csv('encounters.csv')\nprov = pd.read_csv('providers.csv')\ne = enc.merge(prov[['provider_id', 'specialty']], on='provider_id')\ne['is_inpatient'] = e['encounter_type'] == 'Inpatient'\ne['is_outpatient'] = e['encounter_type'] == 'Outpatient'\nc = e.groupby('specialty')[['is_inpatient', 'is_outpatient']].sum()\nresult = c['is_inpatient'] / c['is_outpatient']\nresult",
+        explanation: "```python\ne = enc.merge(prov[['provider_id', 'specialty']], on='provider_id')\ne['is_inpatient'] = e['encounter_type'] == 'Inpatient'\ne['is_outpatient'] = e['encounter_type'] == 'Outpatient'\nc = e.groupby('specialty')[['is_inpatient', 'is_outpatient']].sum()\nresult = c['is_inpatient'] / c['is_outpatient']\n```\nSumming True/False columns counts the Trues. `pd.crosstab(e['specialty'], e['encounter_type'])` then `ct['Inpatient'] / ct['Outpatient']` is an equally good answer. Values range from about 0.17 (Oncology) to 0.28 (Emergency Medicine).\n\nSQL: `SUM(CASE WHEN encounter_type = 'Inpatient' THEN 1 ELSE 0 END) * 1.0 / SUM(CASE WHEN encounter_type = 'Outpatient' THEN 1 ELSE 0 END)` with `GROUP BY specialty`.",
+      },
+      {
+        id: 'py-16-q3', type: 'python', concept: 'mom-growth',
+        prompt: "**MAU growth.** Monthly active users (MAU) = distinct users with at least one `session_start` in the month, where month = the first 7 characters of `event_time` (`'2025-01'` …). Compute MAU for each month of **2025** and its month-over-month growth with `pct_change()`. `result` = a Series of growth rates indexed by month text (12 values, the first is NaN), unrounded.",
+        starter: "import pandas as pd\nevents = pd.read_csv('events.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nevents = pd.read_csv('events.csv')\ns = events[(events['event_name'] == 'session_start') & (events['event_time'] < '2026-01-01')]\nmau = s.groupby(s['event_time'].str[:7])['user_id'].nunique()\nresult = mau.pct_change()\nresult",
+        explanation: "```python\ns = events[(events['event_name'] == 'session_start') & (events['event_time'] < '2026-01-01')]\nmau = s.groupby(s['event_time'].str[:7])['user_id'].nunique()\nresult = mau.pct_change()\n```\n`nunique`, not `count`: MAU counts users, not sessions. MAU grows fast early in 2025 (+95% in February) because every user in this data signed up in 2025; the declines in 2026 (outside this question) happen because no new users arrive. Always ask what drives a growth curve before reporting it.\n\nSQL: a CTE with `COUNT(DISTINCT user_id) … GROUP BY substr(event_time, 1, 7)`, then `mau * 1.0 / LAG(mau) OVER (ORDER BY month) - 1`.",
+      },
+      {
+        id: 'py-16-q4', type: 'python', concept: 'first-per-group',
+        prompt: "**First purchase per customer.** Using non-deposit `transactions` joined to `accounts` (for `customer_id`), find each customer's first purchase: earliest `txn_date`, ties broken by the lowest `txn_id`. `result` = a DataFrame with columns `customer_id`, `txn_date`, `category` (one row per customer, 400 rows). `customer_id` may be the index instead; otherwise use a default index.",
+        starter: "import pandas as pd\ntxn = pd.read_csv('transactions.csv')\nacc = pd.read_csv('accounts.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\ntxn = pd.read_csv('transactions.csv')\nacc = pd.read_csv('accounts.csv')\nspend = txn[txn['category'] != 'Deposit'].merge(acc[['account_id', 'customer_id']], on='account_id')\nfirst = spend.sort_values(['customer_id', 'txn_date', 'txn_id']).drop_duplicates('customer_id', keep='first')\nresult = first[['customer_id', 'txn_date', 'category']].reset_index(drop=True)\nresult",
+        explanation: "```python\nspend = txn[txn['category'] != 'Deposit'].merge(acc[['account_id', 'customer_id']], on='account_id')\nfirst = spend.sort_values(['customer_id', 'txn_date', 'txn_id']).drop_duplicates('customer_id', keep='first')\nresult = first[['customer_id', 'txn_date', 'category']].reset_index(drop=True)\n```\nFour customers have two purchases on their first day, so without `txn_id` in the sort the category could differ between runs. `spend.sort_values([...]).groupby('customer_id').head(1)` is equivalent.\n\nSQL: `ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY txn_date, txn_id) = 1`.",
+      },
+      {
+        id: 'py-16-q5', type: 'python', concept: 'top-n-ties',
+        prompt: "**Top 3 diagnoses per encounter type, ties included.** Count encounters per (`encounter_type`, `diagnosis`), rank the counts within each type with **dense ranking** (highest count = 1), and keep ranks 1–3. `result` = a DataFrame with columns `encounter_type`, `diagnosis`, `n` (the count) and a default index. Ties mean some types have more than 3 rows (16 rows in total).",
+        starter: "import pandas as pd\nenc = pd.read_csv('encounters.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nenc = pd.read_csv('encounters.csv')\ncounts = enc.groupby(['encounter_type', 'diagnosis']).size().reset_index(name='n')\nrnk = counts.groupby('encounter_type')['n'].rank(method='dense', ascending=False)\nresult = counts[rnk <= 3].reset_index(drop=True)\nresult",
+        explanation: "```python\ncounts = enc.groupby(['encounter_type', 'diagnosis']).size().reset_index(name='n')\nrnk = counts.groupby('encounter_type')['n'].rank(method='dense', ascending=False)\nresult = counts[rnk <= 3].reset_index(drop=True)\n```\nEmergency has 4 rows (two diagnoses tied at 57), Inpatient 5 (three tied at 39), Telehealth 4, Outpatient 3. `sort_values(...).groupby(...).head(3)` would silently cut the ties, and `nlargest(3, 'n', keep='all')` keeps ties only at the last place, which isn't dense ranking in general.\n\nSQL: `DENSE_RANK() OVER (PARTITION BY encounter_type ORDER BY COUNT(*) DESC) AS rnk` in a CTE, then `WHERE rnk <= 3`.",
+      },
+      {
+        id: 'py-16-q6', type: 'python', concept: 'pivot-result', tolerance: 0.006,
+        prompt: "**Pivot a result.** Monthly card spend by customer segment for **2025**: non-deposit `transactions` with `txn_date >= '2025-01-01'`, `spend = -amount`, joined through `accounts` to `customers` for `segment`. `month` = first 7 characters of `txn_date`. `result` = a table indexed by `month` (12 rows) with one column per segment (`Affluent`, `Mass`, `Private`, in that order) holding summed spend, **rounded to 2 decimals**.",
+        starter: "import pandas as pd\ntxn = pd.read_csv('transactions.csv')\nacc = pd.read_csv('accounts.csv')\ncust = pd.read_csv('customers.csv')\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\ntxn = pd.read_csv('transactions.csv')\nacc = pd.read_csv('accounts.csv')\ncust = pd.read_csv('customers.csv')\nt = txn[(txn['category'] != 'Deposit') & (txn['txn_date'] >= '2025-01-01')]\nt = t.merge(acc[['account_id', 'customer_id']], on='account_id').merge(cust[['customer_id', 'segment']], on='customer_id')\nt['spend'] = -t['amount']\nt['month'] = t['txn_date'].str[:7]\nresult = t.pivot_table(index='month', columns='segment', values='spend', aggfunc='sum').round(2)\nresult",
+        explanation: "```python\nt = txn[(txn['category'] != 'Deposit') & (txn['txn_date'] >= '2025-01-01')]\nt = t.merge(acc[['account_id', 'customer_id']], on='account_id').merge(cust[['customer_id', 'segment']], on='customer_id')\nt['spend'] = -t['amount']\nt['month'] = t['txn_date'].str[:7]\nresult = t.pivot_table(index='month', columns='segment', values='spend', aggfunc='sum').round(2)\n```\nEquivalent: `t.groupby(['month', 'segment'])['spend'].sum().unstack().round(2)`. Filter and join at the transaction grain, aggregate, and pivot last.\n\nSQL has no dynamic pivot, so you'd write one `SUM(CASE WHEN segment = 'Mass' THEN -amount END) AS mass` per segment and `GROUP BY month`.",
+      },
+      {
+        id: 'py-16-q7', type: 'python', concept: 'retention',
+        prompt: "**Day-7 retention by acquisition channel.** A user is retained if they have at least one `session_start` whose **calendar date** is 1 to 7 days after their `signup_date` (the signup day itself doesn't count). `result` = a Series indexed by `acquisition_channel` with the share of **all** users in that channel who were retained (unrounded).",
+        starter: "import pandas as pd\nusers = pd.read_csv('users.csv', parse_dates=['signup_date'])\nevents = pd.read_csv('events.csv', parse_dates=['event_time'])\n\nresult = None  # your code here\nresult",
+        solution: "import pandas as pd\nusers = pd.read_csv('users.csv', parse_dates=['signup_date'])\nevents = pd.read_csv('events.csv', parse_dates=['event_time'])\ns = events[events['event_name'] == 'session_start'].merge(users[['user_id', 'signup_date']], on='user_id')\ns['days_after'] = (s['event_time'].dt.normalize() - s['signup_date']).dt.days\nretained = s.loc[s['days_after'].between(1, 7), 'user_id'].unique()\nusers['retained_d7'] = users['user_id'].isin(retained)\nresult = users.groupby('acquisition_channel')['retained_d7'].mean()\nresult",
+        explanation: "```python\ns = events[events['event_name'] == 'session_start'].merge(users[['user_id', 'signup_date']], on='user_id')\ns['days_after'] = (s['event_time'].dt.normalize() - s['signup_date']).dt.days\nretained = s.loc[s['days_after'].between(1, 7), 'user_id'].unique()\nusers['retained_d7'] = users['user_id'].isin(retained)\nresult = users.groupby('acquisition_channel')['retained_d7'].mean()\n```\n`dt.normalize()` compares calendar dates, so a session at 23:00 on day 7 still counts. The flag lives on `users`, so users who never had a session count as not retained. Referral users retain best (about 43% vs 30% overall), a typical finding worth checking for confounders before recommending more referral spend.\n\nSQL: `AVG(CASE WHEN EXISTS (…session between day 1 and day 7…) THEN 1.0 ELSE 0 END)` grouped by channel, over `users`.",
+      },
+      {
+        id: 'py-16-q8', type: 'multi', concept: 'top-n-per-group',
+        prompt: "`by_prov` has one row per provider with columns `provider_id`, `provider_name`, `specialty`, `total_charges`. Which expressions return the **full row** (all four columns) of the highest-charge provider in each specialty? Select all.",
+        choices: [
+          "`by_prov.loc[by_prov.groupby('specialty')['total_charges'].idxmax()]`",
+          "`by_prov.sort_values('total_charges', ascending=False).drop_duplicates('specialty')`",
+          "`by_prov.sort_values('total_charges', ascending=False).groupby('specialty').head(1)`",
+          "`by_prov.groupby('specialty')['total_charges'].max()`",
+          "`by_prov.groupby('specialty').max()`",
+        ],
+        answers: [0, 1, 2],
+        explanation: "`idxmax` returns the row label of each group's maximum, and `loc` fetches those rows. Sorting descending then keeping the first row per specialty (`drop_duplicates` or `head(1)`) does the same. `groupby(...)['total_charges'].max()` returns only the values, not the provider. `groupby('specialty').max()` takes the max of **each column separately**, so `provider_name` would be the alphabetically last name in the specialty, not the top provider: a silent, classic bug.",
+      },
+    ],
+    takeaways: [
+      'Say the SQL first, then translate: PARTITION BY = groupby, ORDER BY = sort_values, ROW_NUMBER <= n = head(n), DENSE_RANK = rank(method="dense").',
+      'Make answers deterministic with full tie-breakers, and handle the edge cases out loud: ties, duplicates of the max, NULLs, too few rows.',
+      'Running totals, LAG and MoM growth need sorted data at the right grain; rates need the honest denominator (all users, all customers).',
+      'Streaks = dedupe to one row per day, mark where the gap is not 1 day, cumsum the marks; pivot only the final result.',
+    ],
+    tips: [
+      'Keep a one-page "SQL → pandas" sheet of these ten patterns and rewrite each from memory once a week until it is automatic.',
+      'In a live screen, build in named steps (by_prov, ranked, result) and print the shape after each one; it shows your reasoning and catches fan-out early.',
+    ],
+    reflection: 'Pick three of the ten patterns and explain each one twice, once in SQL and once in pandas, including how you handle ties or the denominator.',
   },
 ];

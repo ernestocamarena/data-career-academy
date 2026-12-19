@@ -15,6 +15,7 @@ import { pyFundamentalsLessons } from './tracks/python-fundamentals';
 import { pyPandasCoreLessons } from './tracks/python-pandas-core';
 import { pyPandasMoreLessons } from './tracks/python-pandas-more';
 import { pyAnalysisLessons } from './tracks/python-analysis';
+import { pyProjectLessons } from './tracks/python-project';
 import { pyAiLessons } from './tracks/python-ai';
 import { statsDescriptiveLessons } from './tracks/stats-descriptive';
 import { statsProbabilityLessons } from './tracks/stats-probability';
@@ -125,7 +126,7 @@ export const tracks: Track[] = [
     modules: [
       { id: 'py-m1', title: 'Python fundamentals', summary: 'The core language, with data-flavored exercises.', lessons: pyFundamentalsLessons },
       { id: 'py-m2', title: 'pandas', summary: "The analyst's workhorse: everything you do in SQL and Excel, in Python.", lessons: [...pyPandasCoreLessons, ...pyPandasMoreLessons] },
-      { id: 'py-m3', title: 'Analysis in Python', summary: 'Plots, statistics and the take-home workflow.', lessons: pyAnalysisLessons },
+      { id: 'py-m3', title: 'Analysis in Python', summary: 'Plots, statistics and the take-home workflow.', lessons: [...pyAnalysisLessons, ...pyProjectLessons] },
       { id: 'py-m4', title: 'AI in practice', summary: 'Coding with an assistant without losing the fundamentals.', lessons: pyAiLessons },
     ],
   },
