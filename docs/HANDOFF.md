@@ -90,8 +90,19 @@ Vite + React + TypeScript, HashRouter, no backend.
   - Power BI facts not verifiable here (licensing, refresh limits, exam logistics, bin behavior) are hedged in text and point to Microsoft Learn / the PL-300 study guide.
   - Statistics & Probability (36 lessons, stats-1..36). Some answers are fixed numbers derived from the seeded data (e.g. Excel p-values, t* values): changing `datasets.ts` generation would break them; rerun `npm run check` and the agents' scratch verifications if you ever do.
   - Python runtime + `python` question type + `/python` sandbox (see Architecture).
-- IN PROGRESS (4 sub-agents): **Python track**, brief `docs/briefs/python-brief.md`. Files: `python-fundamentals.ts` (py-1..6), `python-pandas-core.ts` (py-7..11), `python-pandas-more.ts` (py-12..16), `python-analysis.ts` (py-17..22), `python-ai.ts` (py-23). Committed as empty placeholders. Then: check, tsc, build, e2e, commit, push.
+- PAUSED (user asked to stop): **Python track**, brief `docs/briefs/python-brief.md`.
+  - Unreviewed lessons are on branch **`wip/python-lessons`** (pushed). `main` keeps empty placeholders.
+    - Done on the branch: py-1..6 `python-fundamentals.ts`, py-7..11 `python-pandas-core.ts`, py-12..15 `python-pandas-more.ts`, py-17..18 `python-analysis.ts`. `npm run check` passed: 140 Python questions, 107 runnable examples.
+    - Agents were stopped mid-review. Known loose ends: `python-analysis.ts` has unused constants (`smDocs`, `scipyStats`, `pandasGuide`), so tsc fails; the fundamentals agent was fixing "an odd expression" in one solution; the analysis agent was correcting some factual claims and its last cell. Review every file before merging.
+    - Still to write: py-16 (pandas interview practice, timed 35 min) in `python-pandas-more.ts`; py-19..22 in `python-analysis.ts` (scipy/statsmodels, EDA workflow, APIs and JSON, take-home project); py-23 in `python-ai.ts` (debugging an AI-written script). Specs for these are at the end of the Python brief.
+  - To resume: `git switch wip/python-lessons`, `node scripts/fetch-pyodide.mjs`, `npm run check -- --verbose`, fix and finish, then merge into `main` and push.
+- DEPLOY BLOCKER: the repo is **private** on a free plan, so GitHub Pages can't publish. The build job succeeds, but `actions/deploy-pages` fails on every run. The user wants it free and is choosing between:
+  - (a) make the repo public and set Settings → Pages → Source to "GitHub Actions";
+  - (b) keep it private and run it locally with `npm start`.
+  - Steps for (b) are in README.md. `scripts/fetch-pyodide.mjs` uses curl and tar and is untested on Windows.
+  - If (a), offer to trim the learner profile in this file first.
+  - This session's environment `data-career-academy` allows `ernestocamarena.github.io`, for checking the live site; `gh api` works for this repo's Actions runs.
 - AFTER: Viz + Tableau, AI Literacy, Excel m3, Tools, Business, Math for ML, ML, Career.
 - Known limits:
   - learn.microsoft.com, developers.google.com, exceljet, sqlbolt and sqlite.org are blocked from the build sandbox (links can't be verified).
-  - The live site (github.io) is not reachable from the sandbox unless the host is allowed; Actions status via gh api is blocked.
+  - The live site (github.io) is only reachable if the environment allows that host. In other sessions `gh api` may be blocked.

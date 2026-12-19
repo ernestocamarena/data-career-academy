@@ -23,3 +23,31 @@ Learner: career changer targeting Data Analyst → Data Scientist (healthcare, f
 
 ### Validate
 `npm run check -- --verbose` runs every Python solution and every ```pyrun cell in Pyodide (prints the expected `result` per id) and fails if a solution errors, a starter already passes, or a cell errors. For fast iteration, write your own scratch runner: load Pyodide from `/home/user/data-career-academy/public/pyodide/pyodide.mjs` (see how `scripts/check-content.mts` does it, including writing the CSVs from `buildDatasets()` with `tableToCsv`). Also run `npx tsc -p tsconfig.app.json --noEmit`. Ignore failures in other agents' ids, but yours must be clean. Reply with: lesson titles, question counts per lesson, check output for your ids, any pandas 3.0 behaviors you verified, and anything uncertain.
+
+### Remaining lesson specs (not yet written as of the pause)
+- **py-16 pandas interview practice** (`python-pandas-more.ts`, `timedMinutes: 35`): pandas versions of classic SQL interview questions: top-N per group, second highest, running totals, MoM growth, retention/cohort, first purchase per customer, duplicate detection, consecutive-day streaks, ratio of conditional counts, pivoting a result. Each needs a full explanation and the SQL equivalent.
+- **py-19 Statistics in Python: scipy.stats and statsmodels** (`python-analysis.ts`):
+  - t-tests: `ttest_ind` with `equal_var=False`, `ttest_rel`, `ttest_1samp`
+  - `chi2_contingency`; statsmodels `proportions_ztest`; confidence intervals
+  - bootstrap with `np.random.default_rng(seed)`
+  - `smf.ols` formulas with `C()` dummies and interactions, and reading the summary
+  - Reproduce the stats track's results: Welch test Commercial vs Medicaid charges, p ≈ 0.192; chi-square readmission × insurance, p ≈ 0.675.
+  - End with a logistic regression preview.
+- **py-20 EDA workflow**: a repeatable checklist (question → shape/types → missingness → univariate → bivariate → segments → outliers → data quality → findings with caveats), then a structured EDA of one domain in runnable cells.
+- **py-21 APIs and JSON**:
+  - `json` module; `pd.json_normalize` with `record_path` and `meta`
+  - REST basics: GET, status codes, params, auth, rate limits, pagination
+  - `requests` shown only in static ```python blocks, because Python here has no network
+  - Runnable cells parse inline JSON strings: a FHIR-like bundle, a payments API page, an analytics export.
+  - Secrets hygiene.
+- **py-22 Take-home project**:
+  - How take-homes are graded.
+  - A guided end-to-end mini-project on the practice data: framing, cleaning, analysis, one statistical test, 2–3 charts, recommendations with caveats.
+  - A rubric, and publishing it as a Jupyter notebook in a GitHub portfolio.
+  - Questions check the key intermediate results.
+- **py-23 Coding with an AI assistant** (`python-ai.ts`):
+  - What assistants get wrong: hallucinated methods, pandas 2 vs 3 Copy-on-Write behavior, merge row multiplication, wrong denominators, NaN treated as 0, silent row drops.
+  - A verification checklist: row counts, asserts, cross-checks against SQL, small known cases.
+  - Privacy: never paste PHI/PII into unapproved tools.
+  - Main exercise: debug a provided AI-written cleaning and aggregation script with planted bugs until a `check` passes.
+- Plot exercises: grade the data behind the plot via `result`, or use `check` asserts on `plt.gcf()`. Figures are captured only after `check` runs.
