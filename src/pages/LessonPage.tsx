@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getLesson, trackLessons } from '../content/curriculum';
 import { QuestionCard } from '../components/QuestionCard';
+import { Downloads } from '../components/Downloads';
 import { isUnlocked } from '../lib/analytics';
 import { Markdown } from '../lib/markdown';
 import { MASTERY, recordQuizAttempt, saveReflection, touchLesson, useProgress } from '../lib/storage';
@@ -76,6 +77,7 @@ export function LessonPage() {
           <div className="callout">
             Hands-on practice: unlimited attempts, hints and solutions. Only your <em>first</em> attempt counts toward your stats, so give each one a real try before peeking.
           </div>
+          {lesson.downloads && <Downloads tables={lesson.downloads} />}
           {lesson.practice.map((q, i) => (
             <QuestionCard key={q.id} q={q} mode="practice" lessonId={lesson.id} trackId={track.id} number={i + 1} />
           ))}
@@ -101,6 +103,7 @@ function LearnTab({ lesson, onNext, onTestOut }: { lesson: Lesson; onNext: () =>
         <p className="small muted">Already comfortable with all of these? <button className="link" onClick={onTestOut}>Test out with the quiz</button>.</p>
       </section>
       <article className="card prose"><Markdown text={lesson.body} /></article>
+      {lesson.downloads && <Downloads tables={lesson.downloads} />}
       {lesson.resources.length > 0 && (
         <section className="card">
           <div className="eyebrow">Free resources (optional)</div>
@@ -127,18 +130,26 @@ function QuizRunner({ lesson, trackId, testOut, onWrap }: { lesson: Lesson; trac
   const [answered, setAnswered] = useState(false);
   const [finished, setFinished] = useState(false);
   const total = lesson.quiz.length;
+  const [startedAt, setStartedAt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!started || finished || !lesson.timedMinutes) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [started, finished, lesson.timedMinutes]);
 
   if (!started) {
     return (
       <div className="card">
         <h2>Mastery quiz</h2>
+        {lesson.timedMinutes && <p className="callout warn">⏱ Timed: aim to finish in <strong>{lesson.timedMinutes} minutes</strong>, like a real screen. The timer is a guide; you can finish if you go over.</p>}
         <p>{total} questions. Score <strong>{Math.round(MASTERY * 100)}%</strong> or higher to master this lesson and unlock the next one.</p>
         <ul className="small">
           <li>Each question asks how sure you are. Be honest: it sets when the question comes back for review.</li>
           <li>One attempt per question; you'll see the explanation right after.</li>
           <li>Every question joins your spaced-repetition review queue.</li>
         </ul>
-        <button className="btn primary" onClick={() => setStarted(true)}>Start quiz</button>
+        <button className="btn primary" onClick={() => { setStarted(true); setStartedAt(Date.now()); setNow(Date.now()); }}>Start quiz</button>
       </div>
     );
   }
@@ -150,6 +161,7 @@ function QuizRunner({ lesson, trackId, testOut, onWrap }: { lesson: Lesson; trac
       <div className={`card result-card ${passed ? 'pass' : 'fail'}`}>
         <div className="big-score">{Math.round(score * 100)}%</div>
         <h2>{passed ? 'Lesson mastered!' : 'Not mastered yet'}</h2>
+        {lesson.timedMinutes && <p className="muted">Time: {Math.floor((now - startedAt) / 60000)} min {Math.floor(((now - startedAt) / 1000) % 60)} s (target {lesson.timedMinutes} min)</p>}
         <p>
           {passed
             ? 'Nice work. These questions will come back in your review queue over the coming days and weeks.'
@@ -168,6 +180,7 @@ function QuizRunner({ lesson, trackId, testOut, onWrap }: { lesson: Lesson; trac
     <div>
       <div className="quiz-progress">
         <span className="small muted">Question {i + 1} of {total}</span>
+        {lesson.timedMinutes && <Countdown ms={lesson.timedMinutes * 60000 - (now - startedAt)} />}
         <div className="bar"><div className="bar-fill accent" style={{ width: `${(i / total) * 100}%` }} /></div>
       </div>
       <QuestionCard
@@ -237,4 +250,12 @@ function WrapTab({ lesson, reflection, mastered, nextId, nextTitle, trackId }: {
       </div>
     </div>
   );
+}
+
+function Countdown({ ms }: { ms: number }) {
+  const over = ms < 0;
+  const a = Math.abs(ms);
+  const m = Math.floor(a / 60000);
+  const sec = Math.floor((a / 1000) % 60);
+  return <span className={`small countdown ${over ? 'over' : ''}`}>⏱ {over ? '+' : ''}{m}:{String(sec).padStart(2, '0')}{over ? ' over' : ' left'}</span>;
 }

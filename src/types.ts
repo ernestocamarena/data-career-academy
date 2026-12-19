@@ -47,7 +47,17 @@ export interface SqlQuestion extends QuestionBase {
   orderMatters?: boolean;
 }
 
-export type Question = McqQuestion | MultiQuestion | NumericQuestion | TextQuestion | SqlQuestion;
+/**
+ * Hands-on work done outside the browser (e.g. in Excel): the learner types a number,
+ * and the correct answer is computed live by running `query` (one row, one value) on the practice data.
+ */
+export interface ComputedQuestion extends QuestionBase {
+  type: 'computed';
+  query: string;
+  tolerance?: number; // absolute; default 0.01
+}
+
+export type Question = McqQuestion | MultiQuestion | NumericQuestion | TextQuestion | SqlQuestion | ComputedQuestion;
 
 export interface Lesson {
   id: string;
@@ -61,6 +71,10 @@ export interface Lesson {
   takeaways: string[];
   tips?: string[];
   reflection: string; // explain-it-back prompt
+  /** Practice tables offered as CSV downloads (for Excel/Power BI lessons) */
+  downloads?: string[];
+  /** Shows a countdown during the quiz (mock interview screens) */
+  timedMinutes?: number;
 }
 
 export interface Module {

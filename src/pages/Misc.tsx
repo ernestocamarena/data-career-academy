@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getLesson } from '../content/curriculum';
 import { getTables } from '../lib/sqlEngine';
+import { downloadTableCsv } from '../lib/csv';
 import { exportProgress, importProgress, resetProgress, setWeeklyGoal, useProgress } from '../lib/storage';
 
 export function Datasets() {
@@ -19,7 +20,7 @@ export function Datasets() {
           <div className="track-grid">
             {tables.filter((t) => t.domain === d).map((t) => (
               <div key={t.name} className="card">
-                <div className="row between"><h3 className="mono">{t.name}</h3><span className="small muted">{t.rows.length.toLocaleString()} rows</span></div>
+                <div className="row between"><h3 className="mono">{t.name}</h3><span className="small muted">{t.rows.length.toLocaleString()} rows · <button className="link" onClick={() => downloadTableCsv(t.name)}>CSV</button></span></div>
                 <p className="small muted">{t.description}</p>
                 <table className="mini schema">
                   <tbody>

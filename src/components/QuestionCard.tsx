@@ -35,6 +35,7 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [tries, setTries] = useState(0);
+  const [computedAnswer, setComputedAnswer] = useState<number | null>(null);
 
   const graded = mode !== 'practice';
   const locked = graded && result !== null;
@@ -80,6 +81,23 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
         userAnswer = text;
         break;
       }
+      case 'computed': {
+        const n = Number(text.replace(/[,%$\s]/g, ''));
+        let expectedValue: number | null = null;
+        try {
+          const r = await runQuery(q.query);
+          expectedValue = Number(r.values[0]?.[0]);
+        } catch {
+          expectedValue = null;
+        }
+        setComputedAnswer(expectedValue);
+        correct = expectedValue !== null && !Number.isNaN(n) && Math.abs(n - expectedValue) <= (q.tolerance ?? 0.01);
+        if (!correct && !Number.isNaN(n) && expectedValue !== null && Math.abs(Math.abs(n) - Math.abs(expectedValue)) <= (q.tolerance ?? 0.01)) {
+          message = 'Right size, wrong sign. Check whether amounts should be negative.';
+        }
+        userAnswer = text;
+        break;
+      }
       case 'text':
         correct = q.accept.some((a) => normText(a) === normText(text));
         userAnswer = text;
@@ -117,7 +135,7 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
     <div className={`card question ${status}`}>
       <div className="q-head">
         {number !== undefined && <span className="q-num">{number}</span>}
-        <span className="tag">{q.type === 'sql' ? 'SQL' : q.type === 'multi' ? 'Select all that apply' : q.type === 'numeric' ? 'Number' : q.type === 'text' ? 'Short answer' : 'Multiple choice'}</span>
+        <span className="tag">{q.type === 'sql' ? 'SQL' : q.type === 'multi' ? 'Select all that apply' : q.type === 'numeric' ? 'Number' : q.type === 'computed' ? 'Hands-on: enter your result' : q.type === 'text' ? 'Short answer' : 'Multiple choice'}</span>
         <span className="tag subtle">{q.concept}</span>
         {practiceSolved && <span className="tag ok">Solved</span>}
       </div>
@@ -150,8 +168,8 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
         </div>
       )}
 
-      {(q.type === 'numeric' || q.type === 'text') && (
-        <input className="text-answer" value={text} disabled={locked || !!practiceSolved} placeholder={q.type === 'numeric' ? 'Enter a number' : 'Your answer'} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+      {(q.type === 'numeric' || q.type === 'text' || q.type === 'computed') && (
+        <input className="text-answer" value={text} disabled={locked || !!practiceSolved} placeholder={q.type === 'text' ? 'Your answer' : 'Enter a number'} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       )}
 
       {q.type === 'sql' && (
@@ -203,6 +221,10 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
           <summary>Expected result</summary>
           <ResultTable result={expected} max={20} />
         </details>
+      )}
+
+      {(showSolution || (graded && locked)) && q.type === 'computed' && computedAnswer !== null && (
+        <div className="callout"><div className="small muted">Correct value</div><strong>{Number.isInteger(computedAnswer) ? computedAnswer.toLocaleString() : (Math.round(computedAnswer * 10000) / 10000).toLocaleString()}</strong></div>
       )}
 
       {(showSolution || (graded && locked)) && q.type === 'sql' && (
