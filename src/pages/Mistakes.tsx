@@ -9,7 +9,7 @@ export function Mistakes() {
   const [showResolved, setShowResolved] = useState(false);
   const [retrying, setRetrying] = useState<string | null>(null);
   const entries = Object.entries(p.mistakes)
-    .filter(([id, m]) => findQuestion(id) && (showResolved || !m.resolved))
+    .filter(([id, m]) => findQuestion(id) && (showResolved || !m.resolved || id === retrying))
     .sort((a, b) => b[1].lastWrong - a[1].lastWrong);
 
   return (

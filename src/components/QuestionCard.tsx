@@ -162,7 +162,7 @@ export function QuestionCard({ q, mode, lessonId, trackId, number, onDone }: Pro
   const status = result ? (result.correct ? 'correct' : 'wrong') : '';
 
   return (
-    <div className={`card question ${status}`}>
+    <div className={`card question ${status}`} data-qid={q.id}>
       <div className="q-head">
         {number !== undefined && <span className="q-num">{number}</span>}
         <span className="tag">{q.type === 'sql' ? 'SQL' : q.type === 'python' ? 'Python' : q.type === 'multi' ? 'Select all that apply' : q.type === 'numeric' ? 'Number' : q.type === 'computed' ? 'Hands-on: enter your result' : q.type === 'text' ? 'Short answer' : 'Multiple choice'}</span>

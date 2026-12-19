@@ -100,7 +100,7 @@ export function Review() {
           <div className="eyebrow">Due now</div>
           <div className="big-number">{due.length}</div>
           {due.length > 0 ? (
-            <button className="btn primary" onClick={() => start(due)}>Start review ({Math.min(due.length, SESSION_SIZE)} questions)</button>
+            <button className="btn primary" onClick={() => start(due)}>Start review ({Math.min(due.length, SESSION_SIZE)} question{Math.min(due.length, SESSION_SIZE) === 1 ? "" : "s"})</button>
           ) : (
             <p className="muted">Nothing due. {allCards.length === 0 ? 'Take a lesson quiz to fill your queue.' : 'Come back tomorrow, or do an extra mixed practice round.'}</p>
           )}
