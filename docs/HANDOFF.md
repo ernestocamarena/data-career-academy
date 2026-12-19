@@ -80,15 +80,23 @@ Vite + React + TypeScript, HashRouter, no backend.
 ## Status (update me)
 - DONE:
   - Orientation (3 lessons)
-  - SQL (24 lessons: foundations, intermediate, window functions, interview SQL with a timed mock)
+  - SQL (24 lessons)
   - Excel m1–m2 (10 lessons)
-  - Platform features (SRS, mistakes, calibration, dashboard, sandbox, downloads, timer, content checker)
+  - Platform features
   - Research-based curriculum update
-- IN PROGRESS: Power BI (PL-300). Five modules in files `src/content/tracks/powerbi-*.ts`.
-- NEXT (user-requested order):
-  1. Power BI
-  2. **Statistics & Probability**: full coverage, not just a refresher (descriptive review, probability, distributions, inference, regression, A/B testing, causal thinking, probability interview practice).
-  3. Then likely Python (needs Pyodide), Viz + Tableau, AI Literacy, Excel m3, Tools, Business, Math for ML, ML, Career.
+  - sql.js now uses native SQLite math functions (sqrt, ln, exp, power, pi)
+- IN PROGRESS (sub-agents):
+  - Power BI: `src/content/tracks/powerbi-{prepare,model,visualize,manage,exam}.ts`, lessons pbi-1..pbi-27. Shared brief: `/tmp/.../scratchpad/pbi-brief.md` (may be gone after a restart).
+  - Interactive stats widgets: `src/components/widgets/`, lesson field `widgets?: string[]`, `/widgets` gallery route. Ids: distribution-explorer, clt-simulator, ci-coverage, hypothesis-test, ab-power, bayes-box, regression-playground, correlation-vs-causation.
+- NEXT: **Statistics & Probability** (outline in curriculum.ts, stats-m1..m7, ~37 lessons).
+  - One sub-agent per module. Files: `src/content/tracks/stats-*.ts`, lesson ids `stats-1`…
+  - Hands-on via:
+    - `sql` questions computing statistics in the browser (no STDEV in SQLite; use sqrt/avg)
+    - `computed` Excel tasks (STDEV.S, NORM.DIST, T.TEST, CONFIDENCE.T, CORREL, LINEST)
+    - `numeric` calculations, verified by the agent with a script (e.g. jstat in a scratch folder)
+    - the `widgets`
+  - Must cover both refresher and full probability.
+- AFTER: Python (needs Pyodide), Viz + Tableau, AI Literacy, Excel m3, Tools, Business, Math for ML, ML, Career.
 - Known limits:
-  - learn.microsoft.com, developers.google.com, exceljet, sqlbolt and sqlite.org are blocked from the build sandbox (links can't be verified here).
-  - Python lessons will need Pyodide loaded from a CDN in the user's browser.
+  - learn.microsoft.com, developers.google.com, exceljet, sqlbolt and sqlite.org are blocked from the build sandbox (links can't be verified).
+  - Python lessons will need Pyodide from a CDN in the user's browser.

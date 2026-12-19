@@ -8,7 +8,7 @@ import { buildDatasets } from '../src/data/datasets.ts';
 import { tracks } from '../src/content/curriculum.ts';
 
 const verbose = process.argv.includes('--verbose');
-const SQL = await initSqlJs();
+const SQL = await initSqlJs({ useOldExtensionFunctions: false } as never);
 const db = new SQL.Database();
 const tables = buildDatasets();
 for (const t of tables) {

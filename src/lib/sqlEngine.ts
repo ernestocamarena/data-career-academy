@@ -18,7 +18,7 @@ export function getTables(): TableData[] {
 }
 
 async function getSql(): Promise<SqlJsStatic> {
-  if (!sqlPromise) sqlPromise = initSqlJs({ locateFile: () => wasmUrl });
+  if (!sqlPromise) sqlPromise = initSqlJs({ locateFile: () => wasmUrl, useOldExtensionFunctions: false } as Parameters<typeof initSqlJs>[0]);
   return sqlPromise;
 }
 
