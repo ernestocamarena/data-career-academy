@@ -6,6 +6,11 @@ import { sqlWindowLessons } from './tracks/sql-window';
 import { sqlInterviewLessons } from './tracks/sql-interview';
 import { excelEssentialsLessons } from './tracks/excel-essentials';
 import { excelAnalysisLessons } from './tracks/excel-analysis';
+import { pbiPrepareLessons } from './tracks/powerbi-prepare';
+import { pbiModelLessons } from './tracks/powerbi-model';
+import { pbiVisualizeLessons } from './tracks/powerbi-visualize';
+import { pbiManageLessons } from './tracks/powerbi-manage';
+import { pbiExamLessons } from './tracks/powerbi-exam';
 
 const planned = (id: string, title: string, summary: string, plannedLessons: string[]) => ({ id, title, summary, lessons: [], plannedLessons });
 
@@ -72,38 +77,11 @@ export const tracks: Track[] = [
     description: 'Hands-on labs in Power BI Desktop (Windows), mapped to the PL-300 skills outline, with practice exams.',
     why: 'Most analyst postings ask for a BI tool, and Power BI is the most common one in enterprise, healthcare and finance.',
     modules: [
-      planned('pbi-m1', 'Prepare the data (PL-300, 25–30%)', 'Get, profile, clean, transform and load data with Power Query.', [
-        'Power BI Desktop tour',
-        'Connecting to data: credentials, privacy levels, Import vs DirectQuery vs Dual, parameters',
-        'Profiling data quality: column statistics, nulls and errors',
-        'Shaping tables: types, columns, pivot/unpivot, grouping',
-        'Building fact and dimension tables (reference vs duplicate queries)',
-        'Combining queries: merge, append, keys and load settings',
-      ]),
-      planned('pbi-m2', 'Model the data (PL-300, 25–30%)', 'Star schemas, relationships, DAX and performance.', [
-        'Star schema design, date tables and role-playing dimensions',
-        'Relationships: cardinality and cross-filter direction',
-        'DAX basics: measures vs calculated columns vs calculated tables',
-        'CALCULATE and filter context',
-        'Time intelligence and semi-additive measures (balances)',
-        'Calculation groups and visual calculations',
-        'Performance Analyzer and DAX query view',
-      ]),
-      planned('pbi-m3', 'Visualize and analyze (PL-300, 25–30%)', 'Reports that answer questions and tell a story.', [
-        'Building report visuals, themes and conditional formatting',
-        'Interactivity: slicers, sync slicers, drill-through, bookmarks, tooltips, selection pane',
-        'Usability: navigation, mobile layout and accessibility',
-        'Finding patterns: grouping, binning, clustering, forecasting, outliers, AI visuals',
-        'Paginated vs interactive reports, and Analyze in Excel',
-        'AI in practice: Copilot narratives, report pages and model summaries (on the exam), and how to verify them',
-      ]),
-      planned('pbi-m4', 'Manage and secure (PL-300, 15–20%)', 'Power BI Service, distribution and governance.', [
-        'Workspaces, roles and apps',
-        'Subscriptions, alerts and endorsement',
-        'Refresh and gateways',
-        'Security: row-level security, item access and sensitivity labels',
-      ]),
-      planned('pbi-m5', 'PL-300 exam prep', 'Practice exams and strategy.', ['Exam format, case studies, strategy and free renewal', 'Practice exam 1', 'Practice exam 2', 'Final review of weak areas']),
+      { id: 'pbi-m1', title: 'Prepare the data (PL-300, 25–30%)', summary: 'Get, profile, clean, transform and load data with Power Query.', lessons: pbiPrepareLessons },
+      { id: 'pbi-m2', title: 'Model the data (PL-300, 25–30%)', summary: 'Star schemas, relationships, DAX and performance.', lessons: pbiModelLessons },
+      { id: 'pbi-m3', title: 'Visualize and analyze (PL-300, 25–30%)', summary: 'Reports that answer questions and tell a story.', lessons: pbiVisualizeLessons },
+      { id: 'pbi-m4', title: 'Manage and secure (PL-300, 15–20%)', summary: 'Power BI Service, distribution and governance.', lessons: pbiManageLessons },
+      { id: 'pbi-m5', title: 'PL-300 exam prep', summary: 'Practice exams and strategy.', lessons: pbiExamLessons },
     ],
   },
   {
