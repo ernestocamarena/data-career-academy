@@ -293,10 +293,11 @@ def grade(user_code, solution, var="result", check="", tol=1e-6, order=False):
         error = _format_error(exc, user_code)
     finally:
         sys.stdout, sys.stderr = old
-    run = {"stdout": out.getvalue()[:20000], "display": display, "error": error, "figures": _figures()}
     expected = _display(sol_ns.get(var)) if var else None
 
     def done(correct, message=None):
+        # Figures are captured (and closed) last, so `check` code can inspect plt.gcf().
+        run = {"stdout": out.getvalue()[:20000], "display": display, "error": error, "figures": _figures()}
         return json.dumps({"correct": correct, "message": message, "run": run, "expected": expected})
 
     if error:

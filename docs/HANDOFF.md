@@ -44,6 +44,10 @@ Vite + React + TypeScript, HashRouter, no backend.
   - Practice mode: hints, solution after 2 tries.
   - Quiz/review mode: confidence rating, one attempt.
 - `src/pages/LessonPage.tsx`: Learn → Practice → Mastery quiz (supports `timedMinutes`) → Wrap-up (takeaways, tips, explain-it-back).
+- Python (in-browser): `src/lib/python/` — `worker.ts` (Pyodide in a Web Worker), `client.ts` (main-thread API, 20 s runaway limit → worker restart), `academy.py` (run_cell: notebook-style display + plot capture; grade: compares `result` to the model solution, then optional `check` asserts).
+  - Runtime files live in `public/pyodide/` (git-ignored), fetched by `node scripts/fetch-pyodide.mjs` (Pyodide 314.0.8 + pandas 3.0, NumPy, matplotlib, SciPy, statsmodels, scikit-learn; seaborn wheel from PyPI). The Pages workflow runs it (cached). Run it once in a fresh container before `npm run check`.
+  - Practice CSVs + `academy.db` are written into Python's working folder. ```pyrun fences in lesson bodies become runnable cells (`PyCell`). `/python` is the sandbox (persistent namespace).
+  - Brief for Python content agents: `docs/briefs/python-brief.md`.
 - Other pages: Dashboard, Curriculum/Track, Review (interleaved SRS), Mistakes, Sandbox, Datasets, Notes, Settings.
 
 ## Content conventions (for writing lessons)
@@ -84,10 +88,10 @@ Vite + React + TypeScript, HashRouter, no backend.
   - MCQ choices render in a stable per-question shuffled order (`displayOrder` in QuestionCard.tsx); authors need not randomize answer positions.
   - Power BI Spend measure (shared across lessons): `CALCULATE(-SUM(transactions[amount]), KEEPFILTERS(transactions[category] <> "Deposit"))`.
   - Power BI facts not verifiable here (licensing, refresh limits, exam logistics, bin behavior) are hedged in text and point to Microsoft Learn / the PL-300 study guide.
-- IN PROGRESS (6 sub-agents): **Statistics & Probability**, brief `docs/briefs/stats-brief.md`.
-  - Files `src/content/tracks/stats-{descriptive,probability,distributions,inference,regression,experiments}.ts`, lessons stats-1..36 (experiments.ts exports `statsAbLessons` stats-28..32 and `statsCausalLessons` stats-33..36).
-  - Committed as empty placeholders; the agents' work is uncommitted until reviewed. Then: check, tsc, build, e2e, commit, push.
-- AFTER: Python (needs Pyodide), Viz + Tableau, AI Literacy, Excel m3, Tools, Business, Math for ML, ML, Career.
+  - Statistics & Probability (36 lessons, stats-1..36). Some answers are fixed numbers derived from the seeded data (e.g. Excel p-values, t* values): changing `datasets.ts` generation would break them; rerun `npm run check` and the agents' scratch verifications if you ever do.
+  - Python runtime + `python` question type + `/python` sandbox (see Architecture).
+- IN PROGRESS (4 sub-agents): **Python track**, brief `docs/briefs/python-brief.md`. Files: `python-fundamentals.ts` (py-1..6), `python-pandas-core.ts` (py-7..11), `python-pandas-more.ts` (py-12..16), `python-analysis.ts` (py-17..22), `python-ai.ts` (py-23). Committed as empty placeholders. Then: check, tsc, build, e2e, commit, push.
+- AFTER: Viz + Tableau, AI Literacy, Excel m3, Tools, Business, Math for ML, ML, Career.
 - Known limits:
   - learn.microsoft.com, developers.google.com, exceljet, sqlbolt and sqlite.org are blocked from the build sandbox (links can't be verified).
-  - Python lessons will need Pyodide from a CDN in the user's browser.
+  - The live site (github.io) is not reachable from the sandbox unless the host is allowed; Actions status via gh api is blocked.
