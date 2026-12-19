@@ -49,6 +49,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="nav-section">Practice</div>
           <NavLink to="/sandbox" className={link}>SQL sandbox</NavLink>
           <NavLink to="/datasets" className={link}>Datasets</NavLink>
+          <NavLink to="/widgets" className={link}>Interactive tools</NavLink>
           <div className="nav-section">You</div>
           <NavLink to="/notes" className={link}>My explanations</NavLink>
           <NavLink to="/settings" className={link}>Settings & backup</NavLink>

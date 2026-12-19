@@ -6,6 +6,7 @@
 import initSqlJs from 'sql.js';
 import { buildDatasets } from '../src/data/datasets.ts';
 import { tracks } from '../src/content/curriculum.ts';
+import { WIDGET_IDS } from '../src/components/widgets/ids.ts';
 
 const verbose = process.argv.includes('--verbose');
 const SQL = await initSqlJs({ useOldExtensionFunctions: false } as never);
@@ -31,6 +32,7 @@ for (const tr of tracks) for (const m of tr.modules) for (const l of m.lessons) 
   lids.add(l.id);
   if (l.quiz.length < 4) fail(`${l.id}: quiz has only ${l.quiz.length} questions`);
   for (const d of l.downloads ?? []) if (!tableNames.has(d)) fail(`${l.id}: unknown download table ${d}`);
+  for (const w of l.widgets ?? []) if (!(WIDGET_IDS as readonly string[]).includes(w)) fail(`${l.id}: unknown widget id ${w}`);
   for (const q of [...l.practice, ...l.quiz]) {
     nQuestions++;
     if (qids.has(q.id)) fail(`duplicate question id ${q.id}`);

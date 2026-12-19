@@ -75,6 +75,11 @@ export interface Lesson {
   downloads?: string[];
   /** Shows a countdown during the quiz (mock interview screens) */
   timedMinutes?: number;
+  /**
+   * Interactive tools shown in the Learn tab right after the body, in order.
+   * Ids must be listed in `WIDGET_IDS` (src/components/widgets/ids.ts), e.g. 'clt-simulator'.
+   */
+  widgets?: string[];
 }
 
 export interface Module {

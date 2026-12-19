@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getLesson, trackLessons } from '../content/curriculum';
 import { QuestionCard } from '../components/QuestionCard';
 import { Downloads } from '../components/Downloads';
+import { Widget } from '../components/widgets';
 import { isUnlocked } from '../lib/analytics';
 import { Markdown } from '../lib/markdown';
 import { MASTERY, recordQuizAttempt, saveReflection, touchLesson, useProgress } from '../lib/storage';
@@ -103,6 +104,7 @@ function LearnTab({ lesson, onNext, onTestOut }: { lesson: Lesson; onNext: () =>
         <p className="small muted">Already comfortable with all of these? <button className="link" onClick={onTestOut}>Test out with the quiz</button>.</p>
       </section>
       <article className="card prose"><Markdown text={lesson.body} /></article>
+      {lesson.widgets?.map((id) => <Widget key={id} id={id} />)}
       {lesson.downloads && <Downloads tables={lesson.downloads} />}
       {lesson.resources.length > 0 && (
         <section className="card">

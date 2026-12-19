@@ -226,3 +226,41 @@ table.result td.null { color: var(--muted); font-style: italic; }
 .quiz-progress .bar { flex-basis: 100%; }
 .countdown { font-variant-numeric: tabular-nums; font-weight: 600; }
 .countdown.over { color: var(--bad); }
+
+/* ---------- interactive widgets ---------- */
+.widget h2 { margin-bottom: 4px; }
+.w-try { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; margin: 8px 0 14px; }
+.w-controls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: flex-end; margin: 10px 0; }
+.w-field { display: flex; flex-direction: column; gap: 4px; min-width: 190px; font-size: 0.85rem; }
+.w-field.narrow { min-width: 0; }
+.w-field input[type='range'] { width: 100%; accent-color: var(--accent); }
+.w-label { color: var(--text); }
+.w-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.w-num { font: inherit; width: 100px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; }
+.w-toggle { display: flex; gap: 6px; align-items: center; font-size: 0.85rem; cursor: pointer; }
+.w-toggle input { accent-color: var(--accent); }
+.w-stat { min-width: 110px; }
+.w-stat-v { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.w-stat-l { font-size: 0.75rem; color: var(--muted); max-width: 210px; }
+.w-stat.accent .w-stat-v { color: var(--accent); }
+.w-stat.good .w-stat-v { color: var(--good); }
+.w-stat.bad .w-stat-v { color: var(--bad); }
+.w-chart { width: 100%; min-width: 0; overflow: hidden; margin: 4px 0; }
+.w-chart svg { display: block; }
+.w-tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.w-tick.strong { fill: var(--accent); font-weight: 600; }
+.w-axis-label { font-size: 11.5px; fill: var(--text); }
+.w-chart-title { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 8px; }
+.w-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.w-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0; color: var(--muted); }
+.w-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.w-formula { font-family: var(--mono); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; line-height: 1.7; }
+.w-sub { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
+.w-grid-svg { width: 100%; max-width: 640px; height: auto; display: block; margin: 6px 0; }
+.w-toc { columns: 2; padding-left: 18px; }
+@media (max-width: 640px) {
+  .w-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .w-field { min-width: 100%; }
+  .w-field.narrow { min-width: 0; }
+  .w-toc { columns: 1; }
+}

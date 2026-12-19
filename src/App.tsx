@@ -7,6 +7,7 @@ import { Mistakes } from './pages/Mistakes';
 import { Datasets, Notes, Settings } from './pages/Misc';
 import { Review } from './pages/Review';
 import { Sandbox } from './pages/Sandbox';
+import { WidgetGallery } from './pages/WidgetGallery';
 
 // HashRouter so deep links work on static hosting (GitHub Pages) without server config.
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/mistakes" element={<Mistakes />} />
           <Route path="/sandbox" element={<Sandbox />} />
           <Route path="/datasets" element={<Datasets />} />
+          <Route path="/widgets" element={<WidgetGallery />} />
           <Route path="/notes" element={<Notes />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Dashboard />} />
