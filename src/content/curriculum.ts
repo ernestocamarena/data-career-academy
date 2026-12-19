@@ -11,6 +11,12 @@ import { pbiModelLessons } from './tracks/powerbi-model';
 import { pbiVisualizeLessons } from './tracks/powerbi-visualize';
 import { pbiManageLessons } from './tracks/powerbi-manage';
 import { pbiExamLessons } from './tracks/powerbi-exam';
+import { statsDescriptiveLessons } from './tracks/stats-descriptive';
+import { statsProbabilityLessons } from './tracks/stats-probability';
+import { statsDistributionsLessons } from './tracks/stats-distributions';
+import { statsInferenceLessons } from './tracks/stats-inference';
+import { statsRegressionLessons } from './tracks/stats-regression';
+import { statsAbLessons, statsCausalLessons } from './tracks/stats-experiments';
 
 const planned = (id: string, title: string, summary: string, plannedLessons: string[]) => ({ id, title, summary, lessons: [], plannedLessons });
 
@@ -98,13 +104,13 @@ export const tracks: Track[] = [
     description: 'A refresher on your intro stats class, then the inference, regression and experimentation used on the job.',
     why: 'Expected for product roles, core for data science; A/B testing is a staple of product and DS interviews.',
     modules: [
-      planned('stats-m1', 'Descriptive statistics (refresher)', 'Summarizing data: the review of your intro course, done on real data.', ['Types of data and levels of measurement', 'Center: mean, median, mode (and when each misleads)', 'Spread: range, IQR, variance, standard deviation', 'Shape: distributions, skew and histograms', 'Percentiles, z-scores and outliers']),
-      planned('stats-m2', 'Probability foundations', 'The language of uncertainty.', ['Sample spaces, events and probability rules', 'Counting: permutations and combinations', 'Conditional probability and independence', "Bayes' theorem and base rates (screening tests, fraud alerts)", 'Random variables, expected value and variance']),
-      planned('stats-m3', 'Probability distributions', 'The shapes data comes in.', ['Discrete: Bernoulli, binomial, geometric', 'Poisson: counts of events (ER arrivals, transactions)', 'Continuous: uniform, normal, exponential', 'The normal distribution and z-scores in practice', 'Law of large numbers and the central limit theorem', 'Probability interview practice']),
-      planned('stats-m4', 'Inference', 'Drawing conclusions from samples.', ['Sampling, bias and sampling distributions', 'Confidence intervals for means and proportions', 'Hypothesis tests and p-values (what they do and do not mean)', 't-tests: one-sample, two-sample, paired', 'Chi-square tests for categorical data', 'Bootstrap and simulation-based inference', 'Statistical vs practical significance, errors and power']),
-      planned('stats-m5', 'Correlation and regression', 'Explaining relationships, and the bridge into ML.', ['Correlation and covariance', 'Simple linear regression', 'Multiple regression: dummies, interactions, interpretation', 'Regression diagnostics: assumptions, residuals, multicollinearity']),
-      planned('stats-m6', 'Experimentation (A/B testing)', 'How tech companies make decisions.', ['Designing an A/B test: hypothesis, metrics, guardrails, randomization unit', 'Sample size and power', 'Analyzing results: proportions and means', 'Experiment health checks: sample ratio mismatch, peeking, multiple testing', 'Advanced awareness: CUPED, ratio metrics, network effects']),
-      planned('stats-m7', 'Causal thinking', 'When you cannot run an experiment (common in healthcare).', ['Confounding and observational data', 'Difference-in-differences and natural experiments', "Simpson's paradox", 'AI in practice: when AI-generated "insights" mislead']),
+      { id: 'stats-m1', title: 'Descriptive statistics (refresher)', summary: 'Summarizing data: the review of your intro course, done on real data.', lessons: statsDescriptiveLessons },
+      { id: 'stats-m2', title: 'Probability foundations', summary: 'The language of uncertainty.', lessons: statsProbabilityLessons },
+      { id: 'stats-m3', title: 'Probability distributions', summary: 'The shapes data comes in.', lessons: statsDistributionsLessons },
+      { id: 'stats-m4', title: 'Inference', summary: 'Drawing conclusions from samples.', lessons: statsInferenceLessons },
+      { id: 'stats-m5', title: 'Correlation and regression', summary: 'Explaining relationships, and the bridge into ML.', lessons: statsRegressionLessons },
+      { id: 'stats-m6', title: 'Experimentation (A/B testing)', summary: 'How tech companies make decisions.', lessons: statsAbLessons },
+      { id: 'stats-m7', title: 'Causal thinking', summary: 'When you cannot run an experiment (common in healthcare).', lessons: statsCausalLessons },
     ],
   },
   {
