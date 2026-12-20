@@ -4,7 +4,7 @@ Read this first when resuming work (new session or after context compaction). Ke
 Last updated: 2026-12-20.
 
 ## Current state in one paragraph
-The platform is **content-complete**: 13 tracks, 203 lessons, 2,432 questions (364 Python questions, 288 runnable Python cells), with no "coming soon" modules left. A full end-to-end browser QA pass over every lesson and page finished with **0 problems**. The repo is **public** (since 2026-12-20). GitHub Pages is **not switched on yet**, so the site is not live. The one remaining step is in "Deploy" below.
+The platform is **content-complete**: 13 tracks, 203 lessons, 2,432 questions (364 Python questions, 288 runnable Python cells), with no "coming soon" modules left. A full end-to-end browser QA pass over every lesson and page finished with **0 problems**. The repo is **public**, and the site is **LIVE** at https://ernestocamarena.github.io/data-career-academy/ (Pages switched on 2026-12-20). A smoke test of the live site passed: the home page, the SQL sandbox, the Python sandbox (ready in about 7 s on first load), and a scikit-learn lesson cell, with no console errors. Every push to `main` redeploys.
 
 ## The learner (owner of this repo)
 - Career changer aiming for **Data Analyst first, then Data Scientist**.
@@ -50,18 +50,15 @@ Platform features:
 - **CSV downloads** for the Excel, Power BI and Tableau tasks.
 - **Notes**, and **backup/restore/reset**.
 
-## Deploy (one step left)
-- GitHub: `ernestocamarena/data-career-academy`, branch `main`. The workflow is `.github/workflows/deploy.yml`.
-  - It fetches Pyodide (cached), builds, and deploys to Pages.
-  - Push with `git -c push.negotiate=true push origin main`.
-- Checked 2026-12-20: the repo is public, but `has_pages: false`. Every deploy run has failed at the `actions/deploy-pages` step, because Pages isn't switched on. The build job succeeds.
-- **To go live:**
-  1. In the repo, open Settings → Pages → Build and deployment and set Source to **GitHub Actions**.
-  2. Re-run the latest "Deploy to GitHub Pages" workflow, or push any commit.
-  3. The site will be at https://ernestocamarena.github.io/data-career-academy/
-- Alternative: run it locally (steps in `README.md`: Node LTS, `npm install`, `npm start` → http://localhost:5173).
-  - `scripts/fetch-pyodide.mjs` uses curl and tar. It is untested on Windows; Windows 10+ ships both.
-- Note: progress is stored per address. Progress made on localhost does not carry over to github.io; use Settings → Export/Import.
+## Deploy
+- GitHub: `ernestocamarena/data-career-academy`, branch `main`.
+  - The workflow is `.github/workflows/deploy.yml`: it fetches Pyodide (cached), builds, and deploys to Pages.
+  - Push with `git -c push.negotiate=true push origin main`. Each push deploys in about 40 s.
+- Pages Source is "GitHub Actions" (switched on 2026-12-20). Live at https://ernestocamarena.github.io/data-career-academy/
+- Actions shows a harmless annotation: Node 20 is deprecated for actions/*@v4. Bump the action versions when v5 releases are available.
+- Local alternative: see `README.md` (`npm install`, `npm start` → http://localhost:5173).
+  - `scripts/fetch-pyodide.mjs` is untested on Windows.
+- Progress is stored per address. Moving between localhost and github.io needs Settings → Export, then Import.
 
 ## Architecture
 Vite 8 + React 19 + TypeScript, HashRouter, `base: './'`, no backend.
@@ -157,7 +154,6 @@ Bugs fixed across QA passes:
   - A study figure written from memory and hedged: the BCG "jagged frontier" study (ai-2).
 - The main JS bundle is about 4 MB (all content in one chunk). That's fine, but code-splitting by track would speed the first load.
 - Possible next steps:
-  - switch on Pages and check the live site, including Python loading from github.io
   - test `npm start` on Windows
   - code-split
   - a link-check pass from a machine with open internet
