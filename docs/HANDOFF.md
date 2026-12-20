@@ -97,6 +97,16 @@ Vite + React + TypeScript, HashRouter, no backend.
     - Python grading: clearer type messages, leftover unnamed integer row labels ignored, plot styles reset between runs, implicit SciPy loaded (pandas Spearman);
     - review button plural.
     - Re-run the QA scripts after any big change.
+- IN PROGRESS (wave 1, 6 sub-agents, brief `docs/briefs/general-brief.md`). Files are wired in curriculum.ts as empty placeholders until filled:
+  - `ai-literacy.ts` ai-1..5
+  - `sql-on-the-job.ts` sql-25..27
+  - `tools.ts` tools-1..5 (`toolsGitLessons`, `toolsStackLessons`)
+  - `excel-advanced.ts` excel-11..17
+  - `viz.ts` viz-1..8 (`vizStoryLessons`, `vizTableauLessons`)
+  - `business-metrics.ts` biz-1..4 and biz-9..12
+  - `business-domains.ts` biz-5..8
+  - The lesson lists are in each module's spec (see the git history of curriculum.ts `planned(...)` entries).
+- NEXT (wave 2): Math for ML (math-1..6), Machine Learning (ml-m1..m4, about 22 lessons), Career (career-m1 portfolio projects, career-m2 getting hired). Then re-run `scripts/qa` on everything.
 - DEPLOY BLOCKER: the repo is **private** on a free plan, so GitHub Pages can't publish. The build job succeeds, but `actions/deploy-pages` fails on every run. The user wants it free and is choosing between:
   - (a) make the repo public and set Settings → Pages → Source to "GitHub Actions";
   - (b) keep it private and run it locally with `npm start`.

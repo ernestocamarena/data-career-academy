@@ -11,6 +11,13 @@ import { pbiModelLessons } from './tracks/powerbi-model';
 import { pbiVisualizeLessons } from './tracks/powerbi-visualize';
 import { pbiManageLessons } from './tracks/powerbi-manage';
 import { pbiExamLessons } from './tracks/powerbi-exam';
+import { aiLiteracyLessons } from './tracks/ai-literacy';
+import { sqlJobLessons } from './tracks/sql-on-the-job';
+import { toolsGitLessons, toolsStackLessons } from './tracks/tools';
+import { excelAdvancedLessons } from './tracks/excel-advanced';
+import { vizStoryLessons, vizTableauLessons } from './tracks/viz';
+import { bizMetricsLessons, bizCaseLessons } from './tracks/business-metrics';
+import { bizDomainLessons } from './tracks/business-domains';
 import { pyFundamentalsLessons } from './tracks/python-fundamentals';
 import { pyPandasCoreLessons } from './tracks/python-pandas-core';
 import { pyPandasMoreLessons } from './tracks/python-pandas-more';
@@ -38,13 +45,7 @@ export const tracks: Track[] = [
     description: 'How AI tools work, where they fail, and how to use them safely, so every later "AI in practice" lesson builds on solid ground.',
     why: '45% of data job postings mention AI, but employers want judgment (verifying output, protecting data), not buzzwords.',
     modules: [
-      planned('ai-m1', 'AI fundamentals for analysts', 'Short and practical: fundamentals stay the core of this platform.', [
-        'How LLMs work: tokens, next-token prediction, context windows, non-determinism',
-        'Hallucination and the "jagged frontier": a verification habit for AI output',
-        'Data privacy and responsible use: PHI/PII, HIPAA, approved tools, de-identified prompts',
-        'Grounding and RAG: why AI connected to company data still makes mistakes',
-        'Evaluating AI systems: offline evals vs A/B tests, bias, fairness and regulation overview',
-      ]),
+      { id: 'ai-m1', title: 'AI fundamentals for analysts', summary: 'Short and practical: fundamentals stay the core of this platform.', lessons: aiLiteracyLessons },
     ],
   },
   {
@@ -56,11 +57,7 @@ export const tracks: Track[] = [
       { id: 'sql-m2', title: 'Intermediate SQL', summary: 'Subqueries, CTEs, dates, strings, set operations and self joins.', lessons: sqlIntermediateLessons },
       { id: 'sql-m3', title: 'Window functions', summary: 'The most common "advanced" interview topic.', lessons: sqlWindowLessons },
       { id: 'sql-m4', title: 'Interview SQL', summary: 'Real interview question patterns in your three domains, ending with timed mock screens.', lessons: sqlInterviewLessons },
-      planned('sql-m5', 'SQL on the job', 'What postings call "controls" and event data, plus working with AI.', [
-        'Data-quality controls: reconciliation, row-count and total checks',
-        'Event-level data: sessions and product analytics schemas',
-        'AI in practice: AI-drafted SQL, trust but verify (find the planted bugs)',
-      ]),
+      { id: 'sql-m5', title: 'SQL on the job', summary: 'What postings call "controls" and event data, plus working with AI.', lessons: sqlJobLessons },
     ],
   },
   {
@@ -70,17 +67,7 @@ export const tracks: Track[] = [
     modules: [
       { id: 'excel-m1', title: 'Excel essentials', summary: 'Formulas, references, conditional logic, lookups, text and dates.', lessons: excelEssentialsLessons },
       { id: 'excel-m2', title: 'Analysis in Excel', summary: 'Tables, pivot tables, cleaning with Power Query, charts and a finance case study.', lessons: excelAnalysisLessons },
-      planned('excel-m3', 'Advanced Excel', 'What employers mean by "advanced", aligned with the MO-201 Excel Expert objectives.', [
-        'Dynamic arrays: FILTER, SORT, UNIQUE, SEQUENCE and spill ranges',
-        'LET, LAMBDA and formula auditing',
-        'What-if analysis: Goal Seek, Scenario Manager, data tables, Solver',
-        'Data model and Power Pivot (bridge to Power BI)',
-        'Financial functions: PMT, NPV, IRR, XNPV',
-        'Data validation, protection and workbook hygiene',
-        'Macros awareness: record and read a simple macro (optional)',
-        'Case study: healthcare claims and readmissions workbook',
-        'AI in practice: Copilot, Agent Mode and Python in Excel, and how to check them',
-      ]),
+      { id: 'excel-m3', title: 'Advanced Excel', summary: 'What employers mean by "advanced", aligned with the MO-201 Excel Expert objectives.', lessons: excelAdvancedLessons },
     ],
   },
   {
@@ -101,8 +88,8 @@ export const tracks: Track[] = [
     description: 'Choosing the right chart, designing dashboards, presenting a recommendation, plus a Tableau crash course.',
     why: 'Communication and storytelling show up in nearly every posting, and Tableau is about as common as Power BI.',
     modules: [
-      planned('viz-m1', 'Data storytelling', 'From analysis to action.', ['Choosing the right chart', 'Decluttering and emphasis', 'Dashboard design principles', 'Structuring a recommendation', 'Presenting to stakeholders']),
-      planned('viz-m2', 'Tableau crash course', 'Transferable BI skills in a second tool (Tableau Public is free).', ['Tableau Public: connecting data and building views', 'Calculated fields and LOD basics', 'Building and publishing a dashboard']),
+      { id: 'viz-m1', title: 'Data storytelling', summary: 'From analysis to action.', lessons: vizStoryLessons },
+      { id: 'viz-m2', title: 'Tableau crash course', summary: 'Transferable BI skills in a second tool (Tableau Public is free).', lessons: vizTableauLessons },
     ],
   },
   {
@@ -135,8 +122,8 @@ export const tracks: Track[] = [
     description: 'Git and GitHub for your portfolio, and exposure to the modern data stack: cloud warehouses and dbt.',
     why: 'Git keeps your portfolio professional; warehouse and dbt exposure is a plus in about a quarter of postings.',
     modules: [
-      planned('tools-m1', 'Git and GitHub', 'Start early so every project is versioned.', ['Git basics: commits, branches, history', 'GitHub portfolio repos and READMEs']),
-      planned('tools-m2', 'Modern data stack', 'Exposure level: what it is and how analysts use it.', ['Cloud warehouses: BigQuery sandbox and Snowflake', 'dbt concepts: models, tests, documentation', 'Jupyter notebooks and reproducible analysis']),
+      { id: 'tools-m1', title: 'Git and GitHub', summary: 'Start early so every project is versioned.', lessons: toolsGitLessons },
+      { id: 'tools-m2', title: 'Modern data stack', summary: 'Exposure level: what it is and how analysts use it.', lessons: toolsStackLessons },
     ],
   },
   {
@@ -144,14 +131,9 @@ export const tracks: Track[] = [
     description: 'Metrics, domain knowledge for healthcare, finance and product, AI in each industry, and case interviews.',
     why: 'Domain knowledge and business case questions separate candidates; they show up in most analyst interviews.',
     modules: [
-      planned('biz-m1', 'Metrics and thinking', 'How businesses measure success.', ['KPIs and metric trees', 'Funnels and conversion', 'Cohorts and retention', 'Unit economics (CAC, LTV, churn)']),
-      planned('biz-m2', 'Domain primers', 'Speak the language of your target industries.', [
-        'Healthcare: claims, EHR/Epic data concepts, ICD-10/CPT, HEDIS and CMS Stars, HIPAA',
-        'Finance: risk, fraud, P&L, data governance, controls and regulatory reporting',
-        'Product: event data, engagement metrics, experimentation culture',
-        'AI across healthcare, finance and product: real uses, evidence vs hype',
-      ]),
-      planned('biz-m3', 'Case interviews', 'Structured problem solving.', ['Framework for analytics cases', 'Metric-drop investigations', 'Designing metrics for an AI feature', 'Practice cases']),
+      { id: 'biz-m1', title: 'Metrics and thinking', summary: 'How businesses measure success.', lessons: bizMetricsLessons },
+      { id: 'biz-m2', title: 'Domain primers', summary: 'Speak the language of your target industries.', lessons: bizDomainLessons },
+      { id: 'biz-m3', title: 'Case interviews', summary: 'Structured problem solving.', lessons: bizCaseLessons },
     ],
   },
   {
