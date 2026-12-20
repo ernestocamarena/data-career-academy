@@ -106,7 +106,15 @@ Vite + React + TypeScript, HashRouter, no backend.
   - `business-metrics.ts` biz-1..4 and biz-9..12
   - `business-domains.ts` biz-5..8
   - The lesson lists are in each module's spec (see the git history of curriculum.ts `planned(...)` entries).
-- NEXT (wave 2): Math for ML (math-1..6), Machine Learning (ml-m1..m4, about 22 lessons), Career (career-m1 portfolio projects, career-m2 getting hired). Then re-run `scripts/qa` on everything.
+- IN PROGRESS (wave 2, 6 sub-agents, wired as empty placeholders):
+  - `math-ml.ts` math-1..6
+  - `ml-foundations.ts` ml-1..5
+  - `ml-supervised.ts` ml-6..11
+  - `ml-unsupervised.ts` ml-12..15
+  - `ml-modern.ts` ml-16..22
+  - `career.ts` career-1..12
+  - `planned()` was removed from curriculum.ts: every module now has a file.
+- THEN: review agent reports, `npm run check`, tsc, commit, and full QA (`scripts/qa`: export answers, build, preview, lessons.cjs, pages.cjs, python-sandbox.cjs); fix bugs.
 - DEPLOY BLOCKER: the repo is **private** on a free plan, so GitHub Pages can't publish. The build job succeeds, but `actions/deploy-pages` fails on every run. The user wants it free and is choosing between:
   - (a) make the repo public and set Settings → Pages → Source to "GitHub Actions";
   - (b) keep it private and run it locally with `npm start`.

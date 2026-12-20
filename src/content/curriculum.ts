@@ -29,9 +29,14 @@ import { statsProbabilityLessons } from './tracks/stats-probability';
 import { statsDistributionsLessons } from './tracks/stats-distributions';
 import { statsInferenceLessons } from './tracks/stats-inference';
 import { statsRegressionLessons } from './tracks/stats-regression';
+import { mathLinAlgLessons, mathCalcLessons } from './tracks/math-ml';
+import { mlFoundationsLessons } from './tracks/ml-foundations';
+import { mlSupervisedLessons } from './tracks/ml-supervised';
+import { mlUnsupervisedLessons } from './tracks/ml-unsupervised';
+import { mlModernLessons } from './tracks/ml-modern';
+import { careerPortfolioLessons, careerHiredLessons } from './tracks/career';
 import { statsAbLessons, statsCausalLessons } from './tracks/stats-experiments';
 
-const planned = (id: string, title: string, summary: string, plannedLessons: string[]) => ({ id, title, summary, lessons: [], plannedLessons });
 
 export const tracks: Track[] = [
   {
@@ -141,8 +146,8 @@ export const tracks: Track[] = [
     description: 'A short refresher (about 3 hours) on what ML needs: linear algebra, the calculus you know applied to optimization, and likelihood.',
     why: 'Helps you understand and explain models; product data science interviews rarely test calculus directly.',
     modules: [
-      planned('math-m1', 'Linear algebra', 'Vectors and matrices for data.', ['Vectors, dot products and distance', 'Matrices and data as matrices', 'Intuition for eigenvectors and PCA']),
-      planned('math-m2', 'Calculus and likelihood', 'Applying calculus you already know.', ['Derivatives, partial derivatives and gradients', 'Gradient descent', 'Loss functions and likelihood']),
+      { id: 'math-m1', title: 'Linear algebra', summary: 'Vectors and matrices for data.', lessons: mathLinAlgLessons },
+      { id: 'math-m2', title: 'Calculus and likelihood', summary: 'Applying calculus you already know.', lessons: mathCalcLessons },
     ],
   },
   {
@@ -150,10 +155,10 @@ export const tracks: Track[] = [
     description: 'Supervised and unsupervised learning with scikit-learn, benchmarked against Google\'s ML Crash Course, plus responsible ML for regulated industries.',
     why: 'The core of data scientist roles; healthcare and finance also need models that are fair, explainable and monitored.',
     modules: [
-      planned('ml-m1', 'ML foundations', 'How learning from data works.', ["What ML is (and isn't)", 'Train/test split and cross-validation', 'Bias-variance, overfitting and regularization', 'Feature engineering: numerical and categorical data', 'Data leakage and scikit-learn pipelines']),
-      planned('ml-m2', 'Supervised learning', 'Prediction.', ['Linear and logistic regression', 'Decision trees and random forests', 'Gradient boosting', 'Evaluation: precision/recall, ROC-AUC, calibration', 'Choosing a threshold for the business (fraud, readmissions)', 'Imbalanced data']),
-      planned('ml-m3', 'Unsupervised learning', 'Finding structure.', ['Clustering (k-means)', 'Dimensionality reduction (PCA)', 'Anomaly detection (fraud)', 'Customer segmentation project']),
-      planned('ml-m4', 'Modern and responsible ML', 'From notebook to impact in regulated industries.', ['Neural networks and embeddings (concepts)', 'How LLMs work and when classic ML is the better choice', 'Interpreting models: feature importance, SHAP, reason codes', 'Fairness: subgroup metrics and proxy bias', 'Models in production: monitoring, drift, model risk management', 'Time series forecasting', 'Communicating model results']),
+      { id: 'ml-m1', title: 'ML foundations', summary: 'How learning from data works.', lessons: mlFoundationsLessons },
+      { id: 'ml-m2', title: 'Supervised learning', summary: 'Prediction.', lessons: mlSupervisedLessons },
+      { id: 'ml-m3', title: 'Unsupervised learning', summary: 'Finding structure.', lessons: mlUnsupervisedLessons },
+      { id: 'ml-m4', title: 'Modern and responsible ML', summary: 'From notebook to impact in regulated industries.', lessons: mlModernLessons },
     ],
   },
   {
@@ -161,8 +166,8 @@ export const tracks: Track[] = [
     description: 'Portfolio projects in your target domains, resume, LinkedIn and mock interviews.',
     why: 'This is what turns skills into offers.',
     modules: [
-      planned('career-m1', 'Portfolio', 'One strong project per target industry.', ['Project 1: Hospital readmissions analysis (SQL + Power BI)', 'Project 2: Bank fraud and customer analysis (SQL + Excel)', 'Project 3: Product funnel and retention (SQL + Python)', 'Project 4: A/B test analysis (Python + stats)', 'Project 5: Churn prediction model (ML)', 'Publishing projects on GitHub (with an "AI use" note)']),
-      planned('career-m2', 'Getting hired', 'Applications and interviews.', ['Analyst resume and LinkedIn', 'Entry-level, contract and internship paths (internships often require student status)', 'Behavioral interviews (STAR)', 'Talking about AI use in interviews', 'Technical interview strategy', 'Mock interview loops']),
+      { id: 'career-m1', title: 'Portfolio', summary: 'One strong project per target industry.', lessons: careerPortfolioLessons },
+      { id: 'career-m2', title: 'Getting hired', summary: 'Applications and interviews.', lessons: careerHiredLessons },
     ],
   },
 ];
