@@ -90,12 +90,13 @@ Vite + React + TypeScript, HashRouter, no backend.
   - Power BI facts not verifiable here (licensing, refresh limits, exam logistics, bin behavior) are hedged in text and point to Microsoft Learn / the PL-300 study guide.
   - Statistics & Probability (36 lessons, stats-1..36). Some answers are fixed numbers derived from the seeded data (e.g. Excel p-values, t* values): changing `datasets.ts` generation would break them; rerun `npm run check` and the agents' scratch verifications if you ever do.
   - Python runtime + `python` question type + `/python` sandbox (see Architecture).
-- PAUSED (user asked to stop): **Python track**, brief `docs/briefs/python-brief.md`.
-  - Unreviewed lessons are on branch **`wip/python-lessons`** (pushed). `main` keeps empty placeholders.
-    - Done on the branch: py-1..6 `python-fundamentals.ts`, py-7..11 `python-pandas-core.ts`, py-12..15 `python-pandas-more.ts`, py-17..18 `python-analysis.ts`. `npm run check` passed: 140 Python questions, 107 runnable examples.
-    - Agents were stopped mid-review. Known loose ends: `python-analysis.ts` has unused constants (`smDocs`, `scipyStats`, `pandasGuide`), so tsc fails; the fundamentals agent was fixing "an odd expression" in one solution; the analysis agent was correcting some factual claims and its last cell. Review every file before merging.
-    - Still to write: py-16 (pandas interview practice, timed 35 min) in `python-pandas-more.ts`; py-19..22 in `python-analysis.ts` (scipy/statsmodels, EDA workflow, APIs and JSON, take-home project); py-23 in `python-ai.ts` (debugging an AI-written script). Specs for these are at the end of the Python brief.
-  - To resume: `git switch wip/python-lessons`, `node scripts/fetch-pyodide.mjs`, `npm run check -- --verbose`, fix and finish, then merge into `main` and push.
+  - Python track (23 lessons, py-1..23): fundamentals, pandas (incl. timed interview set), plotting, scipy/statsmodels, EDA, APIs/JSON, take-home project, AI-assisted coding. Files: `python-fundamentals.ts`, `python-pandas-core.ts`, `python-pandas-more.ts`, `python-analysis.ts` (py-17..19), `python-project.ts` (py-20..22), `python-ai.ts`.
+  - Full QA pass (Dec 2026): `scripts/qa/` (see its README). It ran all 123 lessons through the UI: every practice and quiz question answered correctly and one wrong per lesson, all 147 Python cells, widgets, downloads, timers and wrap-ups. It also ran the app pages (gating, mistakes, review with time travel, sandboxes, backup/restore/reset, mobile). 0 problems after these fixes:
+    - the mistake journal hid the card on a correct re-solve;
+    - same-day correct answers inflated SRS intervals;
+    - Python grading: clearer type messages, leftover unnamed integer row labels ignored, plot styles reset between runs, implicit SciPy loaded (pandas Spearman);
+    - review button plural.
+    - Re-run the QA scripts after any big change.
 - DEPLOY BLOCKER: the repo is **private** on a free plan, so GitHub Pages can't publish. The build job succeeds, but `actions/deploy-pages` fails on every run. The user wants it free and is choosing between:
   - (a) make the repo public and set Settings → Pages → Source to "GitHub Actions";
   - (b) keep it private and run it locally with `npm start`.

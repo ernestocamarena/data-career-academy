@@ -1,7 +1,7 @@
 # Data Career Academy
 
 A personal learning platform for going from beginner to **Data Analyst**, then **Data Scientist**.
-Everything runs in the browser: SQL runs on a real SQLite database (via sql.js), and progress is saved in local storage.
+Everything runs in the browser: SQL runs on a real SQLite database (via sql.js), Python (pandas, matplotlib, SciPy, statsmodels, scikit-learn) runs via Pyodide, and progress is saved in local storage.
 
 ## What's inside
 
