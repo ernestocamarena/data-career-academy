@@ -1,114 +1,163 @@
 # Handoff: Data Career Academy
 
 Read this first when resuming work (new session or after context compaction). Keep it updated after each milestone.
+Last updated: 2026-12-20.
+
+## Current state in one paragraph
+The platform is **content-complete**: 13 tracks, 203 lessons, 2,432 questions (364 Python questions, 288 runnable Python cells), with no "coming soon" modules left. A full end-to-end browser QA pass over every lesson and page finished with **0 problems**. The repo is **public** (since 2026-12-20). GitHub Pages is **not switched on yet**, so the site is not live. The one remaining step is in "Deploy" below.
 
 ## The learner (owner of this repo)
-- Career changer aiming for **Data Analyst first, then Data Scientist**. Target industries: **healthcare, finance, product**. Target cities: **Chicago, Austin, Los Angeles**.
-- Background: has taken calculus and intro stats (wants review **and** full coverage); foundational Excel, Python, SQL; treat as a beginner.
-- ~10 h/week, no target date. **Windows** (Power BI Desktop works). Single computer → progress in localStorage, with backup/restore.
-- Preferences:
-  - Wants **cert prep for PL-300**.
-  - **No paid AI tutor**: give rule-based tips and summaries instead.
-  - Mostly **hands-on**, plus free video links and quizzes.
-  - **Clean, minimal UI, no gamification**.
-- Research-backed curriculum (see `docs/curriculum-research.md`). **Fundamentals first**, plus an "AI in practice" lesson per track and an AI Literacy module.
-- Most corporate internships require student status, so target entry-level, contract and rotational roles.
-- The user likes parallel sub-agents for big content work.
+- Career changer aiming for **Data Analyst first, then Data Scientist**.
+  - Target industries: healthcare, finance, product.
+  - Target cities: Chicago, Austin, Los Angeles.
+- Background: has taken calculus and intro stats; has foundational Excel, Python and SQL. Teach as a beginner, briskly.
+- About 10 h/week, on **Windows**, one computer. Progress lives in localStorage, with backup/restore.
+- Wants:
+  - **PL-300 prep**
+  - mostly **hands-on** lessons, free video links and quizzes
+  - a **clean, minimal UI with no gamification**
+  - **no paid AI tutor**: give rule-based tips and summaries instead
+- Curriculum philosophy: **fundamentals first**, research-backed (`docs/curriculum-research.md`), with an "AI in practice" thread and an AI Literacy module.
+- Likes parallel sub-agents for big content work.
+- The repo is public now: don't add more personal details than the above. The learner's email must never appear in commits or files. Commits use author `Claude <noreply@anthropic.com>`.
 
-## Deploy
-- GitHub: `ernestocamarena/data-career-academy`, branch `main`. Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
-- Site: https://ernestocamarena.github.io/data-career-academy/
-- Push with: `git -c push.negotiate=true push origin main`.
-- Commit trailer lines are required (see the system prompt). Never put model IDs in commits.
+## What's been built (all on `main`, pushed)
+| Track | Lessons | Files (`src/content/tracks/`) |
+|---|---|---|
+| Orientation | 3 | `orientation.ts` |
+| SQL | 27 (sql-1..27) | `sql.ts`, `sql-intermediate.ts`, `sql-window.ts`, `sql-interview.ts`, `sql-on-the-job.ts` |
+| Excel | 17 (excel-1..17) | `excel-essentials.ts`, `excel-analysis.ts`, `excel-advanced.ts` |
+| Statistics & Probability | 36 (stats-1..36) | `stats-*.ts` |
+| Python | 23 (py-1..23) | `python-*.ts` |
+| Visualization + Tableau | 8 (viz-1..8) | `viz.ts` |
+| Power BI / PL-300 | 27 (pbi-1..27, two timed practice exams) | `powerbi-*.ts` |
+| Tools (Git, warehouses, dbt, Jupyter) | 5 (tools-1..5) | `tools.ts` |
+| AI Literacy | 5 (ai-1..5) | `ai-literacy.ts` |
+| Business & product analytics | 12 (biz-1..12; biz-12 timed) | `business-metrics.ts`, `business-domains.ts` |
+| Math for ML | 6 (math-1..6) | `math-ml.ts` |
+| Machine Learning | 22 (ml-1..22) | `ml-foundations.ts`, `ml-supervised.ts`, `ml-unsupervised.ts`, `ml-modern.ts` |
+| Career Launch | 12 (career-1..12; career-12 a timed mock interview) | `career.ts` |
+
+Platform features:
+- **Lesson loop:** Learn → Practice → Mastery quiz → Wrap-up.
+  - The quiz needs 80% to unlock the next lesson; test-out is allowed.
+  - The wrap-up has takeaways, tips and an explain-it-back note.
+- **Spaced repetition:** SM-2 with confidence ratings, interleaved review across tracks.
+- **Mistake journal** and **readiness scores**, plus coaching tips.
+- **SQL sandbox:** SQLite in the browser.
+- **Python sandbox** at `/python`: Pyodide in the browser.
+- **8 interactive stats widgets** at `/widgets`.
+- **CSV downloads** for the Excel, Power BI and Tableau tasks.
+- **Notes**, and **backup/restore/reset**.
+
+## Deploy (one step left)
+- GitHub: `ernestocamarena/data-career-academy`, branch `main`. The workflow is `.github/workflows/deploy.yml`.
+  - It fetches Pyodide (cached), builds, and deploys to Pages.
+  - Push with `git -c push.negotiate=true push origin main`.
+- Checked 2026-12-20: the repo is public, but `has_pages: false`. Every deploy run has failed at the `actions/deploy-pages` step, because Pages isn't switched on. The build job succeeds.
+- **To go live:**
+  1. In the repo, open Settings → Pages → Build and deployment and set Source to **GitHub Actions**.
+  2. Re-run the latest "Deploy to GitHub Pages" workflow, or push any commit.
+  3. The site will be at https://ernestocamarena.github.io/data-career-academy/
+- Alternative: run it locally (steps in `README.md`: Node LTS, `npm install`, `npm start` → http://localhost:5173).
+  - `scripts/fetch-pyodide.mjs` uses curl and tar. It is untested on Windows; Windows 10+ ships both.
+- Note: progress is stored per address. Progress made on localhost does not carry over to github.io; use Settings → Export/Import.
 
 ## Architecture
-Vite + React + TypeScript, HashRouter, no backend.
-- `src/types.ts`: content model (Track → Module → Lesson → Question) and the progress model.
-- `src/content/curriculum.ts`: all tracks and modules.
-  - Built modules import lesson arrays from `src/content/tracks/*.ts`.
-  - Unbuilt modules use `planned(id, title, summary, [lesson titles])`, shown as "Coming soon".
-- `src/data/datasets.ts`: deterministic synthetic data (seeded), 9 tables:
-  - healthcare: patients, providers, encounters
-  - finance: customers, accounts, transactions
-  - product: users, events, subscriptions
-- `src/lib/sqlEngine.ts`: sql.js (SQLite 3.54) in the browser.
-  - `runQuery` uses a fresh DB copy; the sandbox DB persists.
-  - `gradeSql` compares values: same column count and order, rows order-insensitive unless `orderMatters`, numbers rounded to 2 dp with ±0.015 tolerance.
-- `src/lib/storage.ts`: localStorage progress.
-  - `recordAnswer` updates the SM-2 card and the mistake journal.
-  - Mastery threshold is 80%.
-- `src/lib/srs.ts`: SM-2 scheduling.
-- `src/lib/analytics.ts`: mastery, readiness weights, calibration, retention, weak concepts, coaching tips.
-- `src/lib/csv.ts` and `components/Downloads.tsx`: CSV downloads of practice tables (for Excel and Power BI lessons).
-- `src/components/QuestionCard.tsx`: all question types.
-  - Practice mode: hints, solution after 2 tries.
-  - Quiz/review mode: confidence rating, one attempt.
-- `src/pages/LessonPage.tsx`: Learn → Practice → Mastery quiz (supports `timedMinutes`) → Wrap-up (takeaways, tips, explain-it-back).
-- Python (in-browser): `src/lib/python/` — `worker.ts` (Pyodide in a Web Worker), `client.ts` (main-thread API, 20 s runaway limit → worker restart), `academy.py` (run_cell: notebook-style display + plot capture; grade: compares `result` to the model solution, then optional `check` asserts).
-  - Runtime files live in `public/pyodide/` (git-ignored), fetched by `node scripts/fetch-pyodide.mjs` (Pyodide 314.0.8 + pandas 3.0, NumPy, matplotlib, SciPy, statsmodels, scikit-learn; seaborn wheel from PyPI). The Pages workflow runs it (cached). Run it once in a fresh container before `npm run check`.
-  - Practice CSVs + `academy.db` are written into Python's working folder. ```pyrun fences in lesson bodies become runnable cells (`PyCell`). `/python` is the sandbox (persistent namespace).
-  - Brief for Python content agents: `docs/briefs/python-brief.md`.
-- Other pages: Dashboard, Curriculum/Track, Review (interleaved SRS), Mistakes, Sandbox, Datasets, Notes, Settings.
+Vite 8 + React 19 + TypeScript, HashRouter, `base: './'`, no backend.
+- **Types and curriculum**
+  - `src/types.ts`: content model (Track → Module → Lesson → Question) and the progress model.
+  - `src/content/curriculum.ts`: all tracks and modules. Every module imports its lesson array; there are no planned placeholders left. The Track page still supports `plannedLessons`.
+- **Data**
+  - `src/data/datasets.ts`: deterministic synthetic data (seed 20261219), 9 tables:
+    - healthcare: patients, providers, encounters
+    - finance: customers, accounts, transactions
+    - product: users, events, subscriptions
+  - **Changing this file breaks many fixed answers**; re-run all checks after any change.
+- **SQL**
+  - `src/lib/sqlEngine.ts`: sql.js (SQLite 3.54 with native math).
+  - `gradeSql` compares values: same columns in the same order, rows order-insensitive unless `orderMatters`, numbers at 2 dp ±0.015.
+- **Progress and learning engine**
+  - `src/lib/storage.ts`: localStorage key `dca-progress-v1`.
+  - `src/lib/srs.ts`: SM-2. Early correct reviews don't inflate the interval.
+  - `src/lib/analytics.ts`: mastery, readiness, calibration, weak concepts, tips.
+- **CSV**
+  - `src/lib/tableCsv.ts` is the pure (Node-safe) CSV conversion.
+  - `src/lib/csv.ts` handles downloads.
+- **Questions**
+  - `src/components/QuestionCard.tsx` handles every question type: mcq, multi, numeric, text, sql, computed, python.
+  - MCQ choices are shown in a stable shuffled order per question.
+- **Python**
+  - `src/lib/python/worker.ts`: Pyodide in a Web Worker. It auto-loads scipy, sklearn and statsmodels on import.
+  - `src/lib/python/client.ts`: a 20 s runaway limit, then the worker is restarted.
+  - `src/lib/python/academy.py`:
+    - `run_cell` shows notebook-style output and captures plots.
+    - `grade` compares `result` against the model solution, then runs optional `check` asserts.
+    - It filters two warnings that come from Pyodide itself, not from learner code: a threadpoolctl JsProxy warning and matplotlib's "x/y parameter as float" warning.
+  - Runtime files live in `public/pyodide/` (git-ignored) and come from `node scripts/fetch-pyodide.mjs`: Pyodide 314.0.8 with pandas 3.0, NumPy 2.4, matplotlib 3.10, SciPy, statsmodels 0.14, scikit-learn 1.8 and seaborn.
+  - Lesson bodies turn a ```pyrun fence into a runnable cell.
 
-## Content conventions (for writing lessons)
-- Reference style: `src/content/tracks/sql.ts`.
-- Lesson fields: objectives (3–5), markdown `body`, resources (2–3), practice (3–5), quiz (5–7), takeaways, tips, reflection. Optional: `downloads`, `timedMinutes`.
-- Ids: lessons `sql-8`, questions `sql-8-p1` / `sql-8-q1`.
-- `concept` is a short kebab-case tag.
-- Question types:
-  - `mcq`, `multi`, `numeric`, `text`
-  - `sql`: graded by result comparison. The prompt must state exact columns, their order and rounding.
-  - `computed`: hands-on outside the browser (Excel or Power BI). The learner types a number; `query` is SQLite returning 1 row × 1 number, which gives the correct answer. Set `tolerance` (0.01 for 2 dp, 0 for counts).
+## Content conventions
+- Briefs: `docs/briefs/general-brief.md` (any track), `python-brief.md`, `powerbi-brief.md`, `stats-brief.md`. Reference style: `src/content/tracks/sql.ts`.
+- Ids: lessons `track-N`; questions `track-N-p1` (practice) and `track-N-q1` (quiz). `concept` is a kebab-case tag.
+- Each lesson: 3–5 objectives, a markdown body, 2–3 resources, 4–5 practice questions, 6–8 quiz questions, takeaways, tips and a reflection.
+  - Optional fields: `downloads`, `timedMinutes`.
 - Rules:
-  - No SQL solution may return 0 rows.
-  - Make window and top-N results deterministic (tie-breakers).
-  - Use all three domains.
-- Links: YouTube **search** URLs, plus stable docs (sqlite.org, exceljet, Microsoft support **search** URLs). Don't invent deep links.
-- Validate with:
-  - `npm run check` (`-- --verbose` for values)
-  - `npx tsc -p tsconfig.app.json --noEmit`
-  - `npm run build`
-- Sub-agents must edit only their own file and use their own scratch subfolder.
+  - SQL prompts state exact columns, order and rounding. No 0-row solutions. Tie-breaks must be deterministic.
+  - `computed` = a task done outside the browser (Excel, Power BI, Tableau) plus a SQLite 1×1 answer query.
+  - Python starters must fail, and solutions must self-grade.
+  - Links are YouTube **search** URLs or top-level official docs. Never invent deep links.
+  - Hedge facts that change (prices, regulations, product features) and point to the official source.
+- sklearn 1.8: avoid `LogisticRegression(penalty=None)` (FutureWarning) and `C=np.inf` (UserWarning). Use a large `C` or statsmodels.
 
-## Data quirks (useful for exercises)
-- Every patient has encounters.
-- One subscription per user at most.
+## Validation and QA (run after any change)
+```bash
+node scripts/fetch-pyodide.mjs              # once per fresh container
+npm run check                               # runs every SQL/computed query, Python solution and cell (-- --verbose for values)
+npx tsc -p tsconfig.app.json --noEmit
+```
+Browser QA (`scripts/qa/README.md`): export answers, build, `vite preview`, then:
+- `lessons.cjs` (every lesson through the UI)
+- `pages.cjs` (gating, mistakes, review, sandboxes, widgets, backup, mobile)
+- `python-sandbox.cjs`
+
+`lessons.cjs` also fails if any `…Warning:` text shows in Python output or feedback. A regex 4th argument limits it to some lessons, e.g. `'^ml-'`.
+
+Last full result (2026-12-20):
+- `npm run check`: all 203 lessons, "All good"
+- `lessons.cjs`: 203/203, 0 problems
+- `pages.cjs`: 22 checks, 0 problems
+- `python-sandbox.cjs`: OK
+
+Bugs fixed across QA passes:
+- Mistake journal hid a re-solved card.
+- Same-day SRS interval inflation.
+- Python grader index and type messages.
+- Plot style leak between runs.
+- Implicit SciPy load.
+- Pyodide warnings leaking into output.
+
+## Data facts the lessons rely on (intentional, explained in lessons)
 - 4 exact duplicate events.
-- 64 canceled users still show a paid `current_plan`.
-- `readmitted_30d` only on Inpatient encounters.
-- `paid_amount` NULL means pending.
-- Transaction spend is negative; deposits are positive (category 'Deposit').
-- Each category has 2–3 merchants.
-- Customer and provider cities are the same 8 cities.
+- 64 canceled users still show a paid plan.
+- `paid_amount` NULL = pending.
+- Spend amounts are negative; deposits are category 'Deposit'.
+- `readmitted_30d` exists only on inpatient stays. It shows 62 readmissions of 364 (17.0%) but has no predictive signal, and date-derived readmissions give only 8.
+- Churn has no signal (AUC ≈ 0.49).
+- Fraud is unrealistically easy to separate.
+- The even/odd A/A split gives p ≈ 0.016 (taught as a false positive).
+- `users` has 2025 signups only.
+- 7-day activation is 301 users by timestamp but 289 by calendar date; both lessons say so.
 
-## Status (update me)
-- DONE (pushed):
-  - Orientation (3), SQL (24), Excel m1–m2 (10), Power BI / PL-300 (27 lessons, pbi-1..27, two timed practice exams)
-  - Platform features, research-based curriculum update, native SQLite math, 8 interactive stats widgets (`/widgets`)
-  - MCQ choices render in a stable per-question shuffled order (`displayOrder` in QuestionCard.tsx); authors need not randomize answer positions.
-  - Power BI Spend measure (shared across lessons): `CALCULATE(-SUM(transactions[amount]), KEEPFILTERS(transactions[category] <> "Deposit"))`.
-  - Power BI facts not verifiable here (licensing, refresh limits, exam logistics, bin behavior) are hedged in text and point to Microsoft Learn / the PL-300 study guide.
-  - Statistics & Probability (36 lessons, stats-1..36). Some answers are fixed numbers derived from the seeded data (e.g. Excel p-values, t* values): changing `datasets.ts` generation would break them; rerun `npm run check` and the agents' scratch verifications if you ever do.
-  - Python runtime + `python` question type + `/python` sandbox (see Architecture).
-  - Python track (23 lessons, py-1..23): fundamentals, pandas (incl. timed interview set), plotting, scipy/statsmodels, EDA, APIs/JSON, take-home project, AI-assisted coding. Files: `python-fundamentals.ts`, `python-pandas-core.ts`, `python-pandas-more.ts`, `python-analysis.ts` (py-17..19), `python-project.ts` (py-20..22), `python-ai.ts`.
-  - Full QA pass (Dec 2026): `scripts/qa/` (see its README). It ran all 123 lessons through the UI: every practice and quiz question answered correctly and one wrong per lesson, all 147 Python cells, widgets, downloads, timers and wrap-ups. It also ran the app pages (gating, mistakes, review with time travel, sandboxes, backup/restore/reset, mobile). 0 problems after these fixes:
-    - the mistake journal hid the card on a correct re-solve;
-    - same-day correct answers inflated SRS intervals;
-    - Python grading: clearer type messages, leftover unnamed integer row labels ignored, plot styles reset between runs, implicit SciPy loaded (pandas Spearman);
-    - review button plural.
-    - Re-run the QA scripts after any big change.
-- ALL TRACKS WRITTEN (no planned modules left): 203 lessons, 2,432 questions, 364 Python questions, 288 runnable cells. Wave 1 (AI literacy, SQL on the job, tools, advanced Excel, viz + Tableau, business) and wave 2 (Math for ML, ML m1-m4, Career) were written by sub-agents from `docs/briefs/general-brief.md`.
-- FULL QA PASS (2026-12-20): `lessons.cjs` all 203 lessons 0 problems; `pages.cjs` 22 checks 0 problems; `python-sandbox.cjs` OK. `lessons.cjs` now also fails on any `...Warning:` text in Python cell, question output or feedback. Fixes in this pass: filtered two Pyodide-only warnings in `academy.py` (threadpoolctl `JsProxy.as_object_map` on first scikit-learn use; matplotlib "x/y parameter as float" on every `savefig`).
-- Known data facts the lessons teach on purpose: the readmission flag has no predictive signal and disagrees with date-derived readmissions (62 vs 8); churn has no signal (AUC ~0.49); the even/odd A/A split gives p ~0.016; fraud is unrealistically easy to separate. Changing `src/data/datasets.ts` would break many fixed answers: re-run `npm run check` and QA after any change.
-- Unverified external links (sandbox blocked them): Google ML Crash Course, HHS, NIST, Tableau Help, dbt/Snowflake/BigQuery docs, Exceljet, fairmlbook, otexts fpp3, interpretable-ml-book. All are top-level or long-stable URLs.
-- Main JS bundle is ~4 MB (all content in one chunk). Fine locally; code-split by track if load time matters.
-- DEPLOY BLOCKER: the repo is **private** on a free plan, so GitHub Pages can't publish. The build job succeeds, but `actions/deploy-pages` fails on every run. The user wants it free and is choosing between:
-  - (a) make the repo public and set Settings → Pages → Source to "GitHub Actions";
-  - (b) keep it private and run it locally with `npm start`.
-  - Steps for (b) are in README.md. `scripts/fetch-pyodide.mjs` uses curl and tar and is untested on Windows.
-  - If (a), offer to trim the learner profile in this file first.
-  - This session's environment `data-career-academy` allows `ernestocamarena.github.io`, for checking the live site; `gh api` works for this repo's Actions runs.
-- AFTER: Viz + Tableau, AI Literacy, Excel m3, Tools, Business, Math for ML, ML, Career.
-- Known limits:
-  - learn.microsoft.com, developers.google.com, exceljet, sqlbolt and sqlite.org are blocked from the build sandbox (links can't be verified).
-  - The live site (github.io) is only reachable if the environment allows that host. In other sessions `gh api` may be blocked.
+## Known limits / possible next steps
+- Unverified external links: the build sandbox blocked them. All are top-level or long-stable URLs.
+  - Google ML Crash Course, Microsoft Learn, HHS, NIST, Tableau Help
+  - dbt, Snowflake and BigQuery docs
+  - Exceljet, fairmlbook, otexts fpp3, the Interpretable ML book
+  - A study figure written from memory and hedged: the BCG "jagged frontier" study (ai-2).
+- The main JS bundle is about 4 MB (all content in one chunk). That's fine, but code-splitting by track would speed the first load.
+- Possible next steps:
+  - switch on Pages and check the live site, including Python loading from github.io
+  - test `npm start` on Windows
+  - code-split
+  - a link-check pass from a machine with open internet
