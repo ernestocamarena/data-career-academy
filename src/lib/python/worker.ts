@@ -44,6 +44,22 @@ async function ensurePackages(code: string) {
   }
 }
 
+// Some libraries are needed without an explicit import (e.g. pandas' Spearman correlation uses SciPy).
+// If a run fails only because a bundled package isn't loaded yet, load it and run once more.
+const MODULE_TO_PACKAGE: Record<string, string> = { scipy: 'scipy', sklearn: 'scikit-learn', statsmodels: 'statsmodels', patsy: 'patsy', matplotlib: 'matplotlib' };
+
+async function retryMissingModule(go: () => string, safeToRerun: boolean): Promise<string> {
+  const json = go();
+  const m = /No module named '([\w]+)/.exec(json);
+  const pkg = m && MODULE_TO_PACKAGE[m[1]];
+  if (!pkg || !py) return json;
+  post({ type: 'status', message: `Loading ${pkg}` });
+  await py.loadPackage(pkg);
+  // In the sandbox (persistent variables) a silent re-run could repeat side effects: the package is
+  // now loaded, so the learner's next Run works.
+  return safeToRerun ? go() : json;
+}
+
 async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
   baseUrl = msg.baseUrl;
   post({ type: 'status', message: 'Starting Python' });
@@ -78,12 +94,14 @@ ctx.onmessage = async (e: MessageEvent<WorkerIn>) => {
       await ensurePackages(msg.code);
       post({ type: 'executing', id: msg.id });
       const fn = py.globals.get('run_cell');
-      post({ type: 'result', id: msg.id, json: fn(msg.code, msg.session) as string });
+      const go = () => fn(msg.code, msg.session) as string;
+      post({ type: 'result', id: msg.id, json: await retryMissingModule(go, !msg.session) });
     } else if (msg.type === 'grade') {
       await ensurePackages(msg.code + '\n' + msg.solution + '\n' + msg.check);
       post({ type: 'executing', id: msg.id });
       const fn = py.globals.get('grade');
-      post({ type: 'result', id: msg.id, json: fn(msg.code, msg.solution, msg.resultVar, msg.check, msg.tolerance, msg.orderMatters) as string });
+      const go = () => fn(msg.code, msg.solution, msg.resultVar, msg.check, msg.tolerance, msg.orderMatters) as string;
+      post({ type: 'result', id: msg.id, json: await retryMissingModule(go, true) });
     }
   } catch (err) {
     post({ type: 'error', id: msg.id, message: (err as Error).message });
