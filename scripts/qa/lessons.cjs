@@ -53,7 +53,7 @@ async function runLesson(page, l, problems) {
   const onPageErr = (e) => errs.push('pageerror: ' + e.message);
   page.on('console', onConsole); page.on('pageerror', onPageErr);
   const bad = (msg) => problems.push(`${l.id}: ${msg}`);
-  const T = l.track === 'python' ? 120000 : 30000;
+  const T = [...l.practice, ...l.quiz].some((q) => q.type === 'python') ? 120000 : 30000;
   try {
     await page.goto(`${base}#/lesson/${l.id}`);
     await page.locator('h1').first().waitFor();
@@ -72,6 +72,9 @@ async function runLesson(page, l, problems) {
       await cell.getByRole('button', { name: '▶ Run' }).click();
       await cell.locator('.py-output').waitFor({ timeout: T });
       if (await cell.locator('.py-err').count()) bad(`cell ${k + 1} error: ${(await cell.locator('.py-err').innerText()).split('\n').pop().slice(0, 150)}`);
+      const outText = await cell.locator('.py-output').innerText();
+      const warn = outText.match(/[A-Za-z]*Warning:.*/);
+      if (warn) bad(`cell ${k + 1} printed a warning: ${warn[0].slice(0, 150)}`);
     }
     // Practice
     if (l.practice.length) {
@@ -94,6 +97,8 @@ async function runLesson(page, l, problems) {
         const c2 = page.locator('.card.question').nth(i);
         await answer(c2, q, false);
         const fb = await submitAndRead(c2, T);
+        const w2 = (await c2.locator(".py-output, .feedback").allInnerTexts()).join("\n").match(/[A-Za-z]*Warning:.*/);
+        if (w2) bad(`${q.id} output shows a warning: ${w2[0].slice(0, 150)}`);
         if (!fb.includes('Correct')) {
           const msg = (await c2.locator('.feedback').innerText()).slice(0, 200).replace(/\n/g, ' ');
           bad(`${q.id} (${q.type}) correct answer graded wrong: ${msg}`);
@@ -110,6 +115,8 @@ async function runLesson(page, l, problems) {
       await answer(card, q, false);
       await card.getByRole('button', { name: 'Sure', exact: true }).click();
       const fb = await submitAndRead(card, T);
+      const wq = (await card.locator(".py-output, .feedback").allInnerTexts()).join("\n").match(/[A-Za-z]*Warning:.*/);
+      if (wq) bad(`${q.id} output shows a warning: ${wq[0].slice(0, 150)}`);
       if (!fb.includes('Correct')) {
         const msg = (await card.locator('.feedback').innerText()).slice(0, 200).replace(/\n/g, ' ');
         bad(`${q.id} (${q.type}) quiz correct answer graded wrong: ${msg}`);

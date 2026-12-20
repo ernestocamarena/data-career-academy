@@ -12,6 +12,8 @@ import warnings
 
 # Pyodide-specific noise from threadpoolctl (scikit-learn) on first use; not useful to learners.
 warnings.filterwarnings("ignore", message=".*JsProxy.as_object_map", category=RuntimeWarning)
+# Raised inside Pyodide's matplotlib build on every savefig(); not caused by learner code.
+warnings.filterwarnings("ignore", message=".*[xy] parameter as float was deprecated")
 
 MAX_ROWS = 50
 _session = {}

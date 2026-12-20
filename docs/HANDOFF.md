@@ -97,24 +97,11 @@ Vite + React + TypeScript, HashRouter, no backend.
     - Python grading: clearer type messages, leftover unnamed integer row labels ignored, plot styles reset between runs, implicit SciPy loaded (pandas Spearman);
     - review button plural.
     - Re-run the QA scripts after any big change.
-- IN PROGRESS (wave 1, 6 sub-agents, brief `docs/briefs/general-brief.md`). Files are wired in curriculum.ts as empty placeholders until filled:
-  - `ai-literacy.ts` ai-1..5
-  - `sql-on-the-job.ts` sql-25..27
-  - `tools.ts` tools-1..5 (`toolsGitLessons`, `toolsStackLessons`)
-  - `excel-advanced.ts` excel-11..17
-  - `viz.ts` viz-1..8 (`vizStoryLessons`, `vizTableauLessons`)
-  - `business-metrics.ts` biz-1..4 and biz-9..12
-  - `business-domains.ts` biz-5..8
-  - The lesson lists are in each module's spec (see the git history of curriculum.ts `planned(...)` entries).
-- IN PROGRESS (wave 2, 6 sub-agents, wired as empty placeholders):
-  - `math-ml.ts` math-1..6
-  - `ml-foundations.ts` ml-1..5
-  - `ml-supervised.ts` ml-6..11
-  - `ml-unsupervised.ts` ml-12..15
-  - `ml-modern.ts` ml-16..22
-  - `career.ts` career-1..12
-  - `planned()` was removed from curriculum.ts: every module now has a file.
-- THEN: review agent reports, `npm run check`, tsc, commit, and full QA (`scripts/qa`: export answers, build, preview, lessons.cjs, pages.cjs, python-sandbox.cjs); fix bugs.
+- ALL TRACKS WRITTEN (no planned modules left): 203 lessons, 2,432 questions, 364 Python questions, 288 runnable cells. Wave 1 (AI literacy, SQL on the job, tools, advanced Excel, viz + Tableau, business) and wave 2 (Math for ML, ML m1-m4, Career) were written by sub-agents from `docs/briefs/general-brief.md`.
+- FULL QA PASS (2026-12-20): `lessons.cjs` all 203 lessons 0 problems; `pages.cjs` 22 checks 0 problems; `python-sandbox.cjs` OK. `lessons.cjs` now also fails on any `...Warning:` text in Python cell, question output or feedback. Fixes in this pass: filtered two Pyodide-only warnings in `academy.py` (threadpoolctl `JsProxy.as_object_map` on first scikit-learn use; matplotlib "x/y parameter as float" on every `savefig`).
+- Known data facts the lessons teach on purpose: the readmission flag has no predictive signal and disagrees with date-derived readmissions (62 vs 8); churn has no signal (AUC ~0.49); the even/odd A/A split gives p ~0.016; fraud is unrealistically easy to separate. Changing `src/data/datasets.ts` would break many fixed answers: re-run `npm run check` and QA after any change.
+- Unverified external links (sandbox blocked them): Google ML Crash Course, HHS, NIST, Tableau Help, dbt/Snowflake/BigQuery docs, Exceljet, fairmlbook, otexts fpp3, interpretable-ml-book. All are top-level or long-stable URLs.
+- Main JS bundle is ~4 MB (all content in one chunk). Fine locally; code-split by track if load time matters.
 - DEPLOY BLOCKER: the repo is **private** on a free plan, so GitHub Pages can't publish. The build job succeeds, but `actions/deploy-pages` fails on every run. The user wants it free and is choosing between:
   - (a) make the repo public and set Settings → Pages → Source to "GitHub Actions";
   - (b) keep it private and run it locally with `npm start`.
