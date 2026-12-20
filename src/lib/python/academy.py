@@ -10,6 +10,9 @@ import sys
 import traceback
 import warnings
 
+# Pyodide-specific noise from threadpoolctl (scikit-learn) on first use; not useful to learners.
+warnings.filterwarnings("ignore", message=".*JsProxy.as_object_map", category=RuntimeWarning)
+
 MAX_ROWS = 50
 _session = {}
 
